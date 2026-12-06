@@ -237,13 +237,13 @@
   });
 
   /* ---------- booking form ---------- */
-  var bf = $("#bookForm"), out = $("#formOut"), btn = $("#bookBtn"), KEY = null;
+  var bf = $("#bookForm"), out = $("#formOut"), btn = $("#bookBtn"), KEY = null, CAL = null;
   $$("[data-plan]").forEach(function (a) {
     a.addEventListener("click", function () { var s = $("#fPlan"); if (s) s.value = a.getAttribute("data-plan"); });
   });
   fetch("form.json", { cache: "no-store" })
     .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) { if (j && j.key && j.key.charAt(0) !== "_") KEY = j.key; })
+    .then(function (j) { if (j && j.key && j.key.charAt(0) !== "_") KEY = j.key; if (j && /^https:\/\/calendly\.com\//.test(j.calendly || "")) CAL = j.calendly; })
     .catch(function () {});
 
   function say(state, text) {
@@ -251,10 +251,24 @@
   }
   function okEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
 
+
+  /* after a successful submit: open Calendly inline, prefilled */
+  function showCal(d) {
+    var u = CAL + (CAL.indexOf("?") < 0 ? "?" : "&") + "embed_domain=" + encodeURIComponent(location.hostname || "intivist.com") +
+      "&embed_type=Inline&hide_gdpr_banner=1&primary_color=003ad3" +
+      "&name=" + encodeURIComponent(d.get("name") || "") + "&email=" + encodeURIComponent(d.get("email") || "") +
+      "&a1=" + encodeURIComponent((d.get("company") || "") + " (" + (d.get("trade") || "") + ", " + (d.get("revenue") || "") + ")");
+    var first = (d.get("name") || "").toString().split(" ")[0];
+    bf.innerHTML = '<div class="cal"><p class="cal-h">Got it, ' + first.replace(/[<>&"]/g, "") + '. Now pick a time.</p>' +
+      '<p class="cal-p">Your details are already filled in. Choose a slot for your 30-minute strategy call.</p>' +
+      '<iframe class="cal-embed" title="Book a strategy call" src="' + u + '" width="100%" frameborder="0" loading="lazy"></iframe></div>';
+    bf.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  }
+
   if (bf) bf.addEventListener("submit", function (e) {
     e.preventDefault();
     var d = new FormData(bf), bad = [];
-    ["name", "company", "phone", "email", "trade"].forEach(function (n) {
+    ["name", "company", "phone", "email", "trade", "revenue"].forEach(function (n) {
       var el = bf.elements[n], v = (d.get(n) || "").toString().trim();
       var invalid = !v || (n === "email" && !okEmail(v)) || (n === "phone" && v.replace(/\D/g, "").length < 10);
       el.classList.toggle("bad", invalid); if (invalid) bad.push(el);
@@ -268,15 +282,151 @@
     p.append("access_key", KEY);
     p.append("subject", "Strategy call request: " + d.get("company") + " (" + d.get("trade") + ")");
     p.append("from_name", "Intivist website");
-    ["name", "company", "phone", "email", "trade", "plan", "website", "message"].forEach(function (n) { p.append(n, (d.get(n) || "").toString()); });
+    ["name", "company", "phone", "email", "trade", "revenue", "plan", "message"].forEach(function (n) { p.append(n, (d.get(n) || "").toString()); });
 
     fetch("https://api.web3forms.com/submit", { method: "POST", body: p })
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        if (j && j.success) { bf.reset(); say("ok", "Thanks, " + d.get("name") + ". We'll reach out within one business day to set up your call."); }
+        if (j && j.success) { if (CAL) showCal(d); else { bf.reset(); say("ok", "Thanks, " + d.get("name") + ". We'll reach out within one business day to set up your call."); } }
         else say("err", "Something went wrong on our end. Please try again in a moment.");
       })
       .catch(function () { say("err", "Couldn't send. Check your connection and try again."); })
       .then(function () { btn.disabled = false; btn.textContent = "Book my strategy call"; });
   });
+
+  /* ---------- v2 motion ---------- */
+  /* word-by-word scroll reveal */
+  $$("[data-words]").forEach(function (el) {
+    function wrap(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 3) {
+          var f = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(function (t) {
+            if (!t) return;
+            if (/^\s+$/.test(t)) { f.appendChild(document.createTextNode(t)); return; }
+            var s = document.createElement("span"); s.className = "w"; s.textContent = t; f.appendChild(s);
+          });
+          n.parentNode.replaceChild(f, n);
+        } else if (n.nodeType === 1) wrap(n);
+      });
+    }
+    wrap(el);
+    var ws = $$(".w", el);
+    if (reduced) { ws.forEach(function (w) { w.classList.add("on"); }); return; }
+    function upd() {
+      var r = el.getBoundingClientRect(), vh = window.innerHeight;
+      var p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.35)));
+      var n = Math.round(p * ws.length);
+      ws.forEach(function (w, i) { w.classList.toggle("on", i < n); });
+    }
+    window.addEventListener("scroll", upd, { passive: true }); upd();
+  });
+
+  /* count-up */
+  var cio = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return; cio.unobserve(e.target);
+      var el = e.target, to = +el.getAttribute("data-count"), t0 = null;
+      if (reduced) { el.textContent = to; return; }
+      requestAnimationFrame(function step(t) {
+        if (!t0) t0 = t; var p = Math.min(1, (t - t0) / 1200);
+        el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step);
+      });
+    });
+  }, { threshold: 0.6 }) : null;
+  $$("[data-count]").forEach(function (el) { if (cio) cio.observe(el); else el.textContent = el.getAttribute("data-count"); });
+
+  /* without / with toggle */
+  var tg = $(".toggle"), stage = $(".vs-stage");
+  if (tg && stage) {
+    var auto = null;
+    function setVs(v) {
+      stage.setAttribute("data-state", v); tg.classList.toggle("is-with", v === "with");
+      $$("button", tg).forEach(function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-vs") === v)); });
+    }
+    $$("button", tg).forEach(function (b) { b.addEventListener("click", function () { clearInterval(auto); setVs(b.getAttribute("data-vs")); }); });
+    if (!reduced && "IntersectionObserver" in window) {
+      var vio = new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting) { vio.disconnect(); setTimeout(function () { if (auto !== false) setVs("with"); }, 2600); }
+      }, { threshold: 0.6 });
+      vio.observe(stage);
+    }
+  }
+
+  /* pinned horizontal system cards (desktop) */
+  var sys = $("#system"), pin = $(".sys-pin"), track = $("#sysTrack");
+  if (sys && track) {
+    var dist = 0, on = false;
+    function layout() {
+      on = !reduced && window.innerWidth > 900 && window.innerHeight >= 700;
+      sys.classList.toggle("pinned", on);
+      track.style.transform = "";
+      if (!on) { sys.style.height = ""; return; }
+      dist = Math.max(0, track.scrollWidth - window.innerWidth);
+      sys.style.height = (pin.offsetHeight + dist) + "px";
+      move();
+    }
+    function move() {
+      if (!on) return;
+      var p = Math.min(1, Math.max(0, -sys.getBoundingClientRect().top / (dist || 1)));
+      track.style.transform = "translate3d(" + (-p * dist) + "px,0,0)";
+    }
+    window.addEventListener("scroll", move, { passive: true });
+    window.addEventListener("resize", layout);
+    window.addEventListener("load", layout); layout();
+    if ("IntersectionObserver" in window) {
+      var sio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) e.target.classList.add("in-view"); }); }, { threshold: 0.4 });
+      $$(".sys-card", track).forEach(function (c) { sio.observe(c); });
+    } else $$(".sys-card", track).forEach(function (c) { c.classList.add("in-view"); });
+  }
+
+  /* program details */
+  var PROGS = {
+    ignite: { band: "Under $1M revenue", name: "Ignite",
+      lead: "For shops that are busy but leaking. You're paying for calls you never answer. Ignite plugs the leak first: every call, chat and web lead answered and booked, day or night.",
+      cols: [["Channels", ["Talking website", "Google Business Profile", "Missed-call text-back"]],
+             ["Deliverables", ["New high-converting website", "AI voice & chat agent trained on your price book", "Review request after every job", "Online booking to your calendar"]],
+             ["Optimizations", ["Monthly strategy call", "Booked-call reporting", "Agent script tuning"]]],
+      steps: ["Day 1: kickoff, price book, service area and rules", "Days 2–14: site built, agent trained, your CSRs test-call it", "Day 14: live, with weekly check-ins for the first month"] },
+    surge: { band: "$1M–$3M revenue", name: "Surge",
+      lead: "For shops with traction that want a full board every month, not just in July and January. Surge adds paid demand and turns your customer list into repeat revenue.",
+      cols: [["Channels", ["Google Ads", "Local Services Ads", "Email & SMS to past customers"]],
+             ["Deliverables", ["Everything in Ignite", "Membership renewal campaigns", "Shoulder-season tune-up pushes", "Service & city landing pages"]],
+             ["Optimizations", ["Call tracking by source", "Cost per booked call", "Seasonal budget planning"]]],
+      steps: ["Day 1: kickoff plus ad account and CRM access", "Days 2–14: site, agent, campaigns and tracking built", "Day 14: live, with weekly check-ins and the first budget review at day 30"] },
+    dominate: { band: "$3M–$10M revenue", name: "Dominate",
+      lead: "For operators going after the replacement and storm work in their market. Dominate puts you everywhere homeowners look and follows up on every estimate your comfort advisors leave on the table.",
+      cols: [["Channels", ["Google, LSA, Meta & YouTube", "Social: 4+ platforms", "Retargeting"]],
+             ["Deliverables", ["Everything in Surge", "Short-form video from your jobs", "AI follow-up on unsold estimates", "Storm-response campaigns (roofing)"]],
+             ["Optimizations", ["Close-rate tracking", "Revenue by source", "Competitive positioning"]]],
+      steps: ["Day 1: deep-dive kickoff and content plan", "Days 2–14: full system built, first video shoot scheduled", "Day 14: live, with weekly check-ins and a 30-day results review"] },
+    command: { band: "$10M+ revenue", name: "Command",
+      lead: "For multi-location shops that want a growth department without the payroll. Command adds the AI voice agent to your main phone line, recruiting for techs and installers, and a dedicated strategist.",
+      cols: [["Channels", ["Every channel in Dominate", "AI voice agent on your main line", "Recruiting ads"]],
+             ["Deliverables", ["Everything in Dominate", "Overflow & after-hours call handling", "Multi-location sites & pages", "Tech & installer hiring funnels"]],
+             ["Optimizations", ["Dedicated strategist", "Leadership reporting", "Quarterly growth planning"]]],
+      exclusive: "Command exclusive: AI voice agent on your main phone line",
+      steps: ["Day 1: leadership kickoff across locations", "Days 2–14: system, phone agent and hiring funnels built", "Day 14: phased go-live, location by location"] }
+  };
+  var dlg = $("#progDialog");
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  $$("[data-prog]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var p = PROGS[b.getAttribute("data-prog")]; if (!p || !dlg) return;
+      $("#pdBand").textContent = p.band; $("#pdTitle").textContent = p.name + " Growth Program";
+      $("#pdLead").innerHTML = esc(p.lead) + (p.exclusive ? '<br><span class="pd-x-ex">' + esc(p.exclusive) + "</span>" : "");
+      $("#pdCols").innerHTML = p.cols.map(function (c) { return '<div class="pd-col"><p class="pd-h">' + esc(c[0]) + "</p><ul>" + c[1].map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>"; }).join("");
+      $("#pdSteps").innerHTML = p.steps.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("");
+      $("#pdCta").setAttribute("data-plan", p.name);
+      if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+    });
+  });
+  if (dlg) {
+    $$("[data-close]", dlg).forEach(function (x) { x.addEventListener("click", function () {
+      var pl = x.getAttribute("data-plan"); if (pl) { var s = $("#fPlan"); if (s) s.value = pl; }
+      dlg.close ? dlg.close() : dlg.removeAttribute("open");
+    }); });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+  }
 })();
