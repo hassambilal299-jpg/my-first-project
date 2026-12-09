@@ -439,27 +439,68 @@
         <li><b>No pressure</b>If we can&rsquo;t move the needle, we&rsquo;ll say so.</li>
       </ol>
     </div>
-    <form class="form rv" id="bookForm" novalidate>
-      <div class="row2">
-        <div class="field"><label for="fName">Your name</label><input id="fName" name="name" type="text" autocomplete="name" required></div>
-        <div class="field"><label for="fCompany">Company</label><input id="fCompany" name="company" type="text" autocomplete="organization" required></div>
+    <form class="form sf rv" id="bookForm" novalidate>
+      <div class="sf-top">
+        <button type="button" class="sf-back" id="sfBack" aria-label="Previous step" hidden>&larr;</button>
+        <p class="sf-count" id="sfCount">Step 1 of 4</p>
+        <p class="sf-time">Takes 45 seconds</p>
       </div>
-      <div class="row2">
-        <div class="field"><label for="fPhone">Phone</label><input id="fPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
-        <div class="field"><label for="fEmail">Email</label><input id="fEmail" name="email" type="email" autocomplete="email" inputmode="email" required></div>
-      </div>
-      <div class="row2">
-        <div class="field"><label for="fTrade">Trade</label>
-          <select id="fTrade" name="trade" required><option value="">Choose one</option><option>HVAC</option><option>Roofing</option><option>HVAC &amp; roofing</option></select></div>
-        <div class="field"><label for="fRev">Annual revenue</label>
-          <select id="fRev" name="revenue" required><option value="">Choose one</option><option>Under $1M</option><option>$1M&ndash;$3M</option><option>$3M&ndash;$10M</option><option>$10M+</option></select></div>
-      </div>
-      <div class="field"><label for="fPlan">Interested in</label>
-        <select id="fPlan" name="plan"><option>Not sure yet</option><option>Founding offer</option><option>Ignite</option><option>Surge</option><option>Dominate</option><option>Command</option></select></div>
-      <div class="field"><label for="fMsg">How can we help? <span class="opt">(optional)</span></label><textarea id="fMsg" name="message" rows="3" placeholder="Trucks, service area, what's not working right now..."></textarea></div>
-      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button class="btn btn-primary btn-lg btn-block" id="bookBtn" type="submit">Book my strategy call</button>
-      <p class="form-note">We reply within one business day. No spam, and we never share your details.</p>
+      <div class="sf-bar" aria-hidden="true"><span id="sfBar"></span></div>
+      <input type="hidden" name="plan" id="fPlan" value="Not sure yet">
+
+      <fieldset class="sf-step is-on" data-step="1">
+        <legend class="sf-q">What do you run?</legend>
+        <p class="sf-hint">Pick one and we&rsquo;ll tailor the call to your trade.</p>
+        <div class="sf-cards c3">
+          <label class="sf-card"><input type="radio" name="trade" value="HVAC"><span class="sf-ic"><svg viewBox="0 0 24 24"><path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18M9 3.5l3 2 3-2M9 20.5l3-2 3 2"/></svg></span><b>HVAC</b><small>Heating &amp; cooling</small></label>
+          <label class="sf-card"><input type="radio" name="trade" value="Roofing"><span class="sf-ic"><svg viewBox="0 0 24 24"><path d="M2 12 12 4l10 8M5 10v10h14V10M10 20v-5h4v5"/></svg></span><b>Roofing</b><small>Retail &amp; insurance</small></label>
+          <label class="sf-card"><input type="radio" name="trade" value="HVAC & roofing"><span class="sf-ic"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/><circle cx="12" cy="12" r="9"/></svg></span><b>Both</b><small>HVAC &amp; roofing</small></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="sf-step" data-step="2">
+        <legend class="sf-q">Where&rsquo;s the company at?</legend>
+        <p class="sf-hint">Annual revenue. It tells us which program fits, and stays private.</p>
+        <div class="sf-cards c2">
+          <label class="sf-card row"><input type="radio" name="revenue" value="Under $1M"><b>Under $1M</b><small>Getting the phones to ring</small></label>
+          <label class="sf-card row"><input type="radio" name="revenue" value="$1M–$3M"><b>$1M&ndash;$3M</b><small>Building a steady board</small></label>
+          <label class="sf-card row"><input type="radio" name="revenue" value="$3M–$10M"><b>$3M&ndash;$10M</b><small>Scaling crews &amp; markets</small></label>
+          <label class="sf-card row"><input type="radio" name="revenue" value="$10M+"><b>$10M+</b><small>Multi-location</small></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="sf-step" data-step="3">
+        <legend class="sf-q">What&rsquo;s costing you the most jobs?</legend>
+        <p class="sf-hint">Pick all that apply.</p>
+        <div class="sf-chips">
+          <label><input type="checkbox" name="pain" value="Missed calls after hours"><span>Missed calls after hours</span></label>
+          <label><input type="checkbox" name="pain" value="Slow lead follow-up"><span>Slow lead follow-up</span></label>
+          <label><input type="checkbox" name="pain" value="Not enough leads"><span>Not enough leads</span></label>
+          <label><input type="checkbox" name="pain" value="Ads not paying off"><span>Ads not paying off</span></label>
+          <label><input type="checkbox" name="pain" value="Estimates going cold"><span>Estimates going cold</span></label>
+          <label><input type="checkbox" name="pain" value="Slow shoulder season"><span>Slow shoulder season</span></label>
+          <label><input type="checkbox" name="pain" value="Outdated website"><span>Outdated website</span></label>
+          <label><input type="checkbox" name="pain" value="Not enough reviews"><span>Not enough reviews</span></label>
+        </div>
+        <button type="button" class="btn btn-primary btn-lg btn-block sf-next" data-next>Continue <span class="arr">&rarr;</span></button>
+      </fieldset>
+
+      <fieldset class="sf-step" data-step="4">
+        <legend class="sf-q">Where should we send your plan?</legend>
+        <p class="sf-hint" id="sfSum">Last step. Then you pick a time for your call.</p>
+        <div class="row2">
+          <div class="field"><label for="fName">Your name</label><input id="fName" name="name" type="text" autocomplete="name" required></div>
+          <div class="field"><label for="fCompany">Company</label><input id="fCompany" name="company" type="text" autocomplete="organization" required></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="fPhone">Phone</label><input id="fPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
+          <div class="field"><label for="fEmail">Email</label><input id="fEmail" name="email" type="email" autocomplete="email" inputmode="email" required></div>
+        </div>
+        <div class="field"><label for="fMsg">Anything else? <span class="opt">(optional)</span></label><textarea id="fMsg" name="message" rows="2" placeholder="Trucks, service area, busy season..."></textarea></div>
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn btn-primary btn-lg btn-block" id="bookBtn" type="submit">Book my strategy call</button>
+        <p class="form-note">We reply within one business day. No spam, and we never share your details.</p>
+      </fieldset>
       <div class="form-out" id="formOut" role="status" hidden></div>
     </form>
   </div>

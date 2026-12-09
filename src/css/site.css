@@ -454,3 +454,49 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .system.pinned .sys-pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;padding:96px 0 30px}
 .system:not(.pinned) .sys-track{overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:none}
 .system:not(.pinned) .sys-card{scroll-snap-align:center}
+/* step form */
+.sf{position:relative;overflow:hidden}
+.sf-top{display:flex;align-items:center;gap:12px;margin-bottom:12px;min-height:36px}
+.sf-back{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:1.1rem;cursor:pointer;color:var(--ink)}
+.sf-back:hover{border-color:var(--blue);color:var(--blue)}
+.sf-count{font:700 .74rem var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+.sf-time{margin-left:auto;font-size:.82rem;color:var(--muted)}
+.sf-bar{height:5px;border-radius:5px;background:var(--tint-2);overflow:hidden;margin-bottom:26px}
+.sf-bar span{display:block;height:100%;width:25%;border-radius:5px;background:var(--grad);transition:width .5s var(--ease)}
+.sf-step{border:0;margin:0;padding:0;min-width:0;display:none}
+.sf-step.is-on{display:block;animation:sfIn .45s var(--ease)}
+@keyframes sfIn{from{opacity:0;transform:translateX(26px)}}
+.sf-q{font:800 clamp(1.35rem,2.4vw,1.7rem)/1.15 var(--display);text-transform:uppercase;letter-spacing:-.01em;padding:0}
+.sf-hint{color:var(--muted);font-size:.94rem;margin:8px 0 22px}
+.sf-cards{display:grid;gap:12px}
+.sf-cards.c3{grid-template-columns:repeat(3,1fr)}
+.sf-cards.c2{grid-template-columns:1fr 1fr}
+.sf-card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:22px 12px 18px;border:1.5px solid var(--line);border-radius:16px;cursor:pointer;background:#fff;transition:border-color .2s,transform .25s var(--ease),box-shadow .25s,background .2s}
+.sf-card.row{align-items:flex-start;text-align:left;padding:18px}
+.sf-card:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:var(--shadow)}
+.sf-card input,.sf-chips input{position:absolute;opacity:0;pointer-events:none}
+.sf-card b{font:800 1.05rem var(--display)}
+.sf-card small{color:var(--muted);font-size:.8rem}
+.sf-ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--tint-2);color:var(--blue);margin-bottom:8px;transition:background .2s,color .2s}
+.sf-ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sf-card:has(input:checked){border-color:var(--blue);background:var(--tint);box-shadow:0 0 0 4px rgba(0,58,211,.12)}
+.sf-card:has(input:checked) .sf-ic{background:var(--blue);color:#fff}
+.sf-card:has(input:focus-visible),.sf-chips label:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
+.sf-card::after{content:"";position:absolute;top:10px;right:10px;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);transition:all .2s}
+.sf-card:has(input:checked)::after{border-color:var(--blue);background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat}
+.sf-chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+.sf-chips label{position:relative;cursor:pointer}
+.sf-chips span{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;border:1.5px solid var(--line);font-weight:600;font-size:.9rem;transition:all .2s}
+.sf-chips span::before{content:"+";font-weight:800;color:var(--blue)}
+.sf-chips label:hover span{border-color:var(--blue)}
+.sf-chips input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
+.sf-chips input:checked+span::before{content:"\2713";color:#fff}
+@media (max-width:640px){
+  .sf-cards.c3{grid-template-columns:1fr}
+  .sf-cards.c3 .sf-card{flex-direction:row;text-align:left;padding:14px 16px;gap:14px}
+  .sf-cards.c3 .sf-ic{margin:0;width:44px;height:44px}
+  .sf-cards.c3 .sf-card small{margin-left:auto;padding-right:24px}
+  .sf-cards.c2{grid-template-columns:1fr 1fr}
+  .sf-card.row{padding:14px}
+  .sf-time{display:none}
+}
