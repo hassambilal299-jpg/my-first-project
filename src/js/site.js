@@ -268,7 +268,7 @@
   if (bf) bf.addEventListener("submit", function (e) {
     e.preventDefault();
     var d = new FormData(bf), bad = [];
-    ["name", "company", "phone", "email", "trade", "revenue"].forEach(function (n) {
+    ["name", "company", "phone", "email"].forEach(function (n) {
       var el = bf.elements[n], v = (d.get(n) || "").toString().trim();
       var invalid = !v || (n === "email" && !okEmail(v)) || (n === "phone" && v.replace(/\D/g, "").length < 10);
       el.classList.toggle("bad", invalid); if (invalid) bad.push(el);
@@ -283,6 +283,7 @@
     p.append("subject", "Strategy call request: " + d.get("company") + " (" + d.get("trade") + ")");
     p.append("from_name", "Intivist website");
     ["name", "company", "phone", "email", "trade", "revenue", "plan", "message"].forEach(function (n) { p.append(n, (d.get(n) || "").toString()); });
+    p.append("problems", d.getAll("pain").join(", ") || "None picked");
 
     fetch("https://api.web3forms.com/submit", { method: "POST", body: p })
       .then(function (r) { return r.json(); })
@@ -428,5 +429,29 @@
       dlg.close ? dlg.close() : dlg.removeAttribute("open");
     }); });
     dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+  }
+
+  /* ---------- step form ---------- */
+  if (bf && $(".sf-step", bf)) {
+    var steps = $$(".sf-step", bf), cur = 0, back = $("#sfBack"), bar = $("#sfBar"), cnt = $("#sfCount");
+    function go(i) {
+      cur = Math.max(0, Math.min(steps.length - 1, i));
+      steps.forEach(function (s, k) { s.classList.toggle("is-on", k === cur); s.classList.toggle("is-done", k < cur); });
+      bar.style.width = ((cur + 1) / steps.length * 100) + "%";
+      cnt.textContent = "Step " + (cur + 1) + " of " + steps.length;
+      back.hidden = cur === 0;
+      if (cur === steps.length - 1) {
+        var d = new FormData(bf), pains = d.getAll("pain").length;
+        $("#sfSum").textContent = [d.get("trade"), d.get("revenue"), pains ? pains + (pains > 1 ? " problems" : " problem") + " to fix" : ""].filter(Boolean).join(" · ") + ". Last step, then pick a time.";
+      }
+      var f = $("input:not([type=hidden]):not(.hp), button", steps[cur]);
+      if (f && cur > 0) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) {} }, 350);
+    }
+    $$('input[type="radio"]', bf).forEach(function (r) {
+      r.addEventListener("change", function () { var at = cur; setTimeout(function () { if (cur === at) go(cur + 1); }, 260); });
+    });
+    $$("[data-next]", bf).forEach(function (b) { b.addEventListener("click", function () { go(cur + 1); }); });
+    back.addEventListener("click", function () { go(cur - 1); });
+    go(0);
   }
 })();
