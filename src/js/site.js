@@ -7,13 +7,20 @@
   /* year */
   var yr = $("#yr"); if (yr) yr.textContent = new Date().getFullYear();
 
-  /* header shadow + mobile CTA */
-  var hdr = $(".hdr"), mcta = $(".mcta"), hero = $(".hero"), book = $("#book");
-  var bookVisible = false;
+  /* header, progress bar, dock, mobile bar */
+  var hdr = $(".hdr"), hero = $(".hero"), book = $("#book"), prog = $("#progress"), dock = $("#dock"), mbar = $("#mbar");
+  var bookVisible = false, lastY = window.scrollY;
   function onScroll() {
-    var y = window.scrollY;
+    var y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
     hdr.classList.toggle("scrolled", y > 8);
-    if (mcta) mcta.classList.toggle("show", y > (hero ? hero.offsetHeight - 80 : 600) && !bookVisible);
+    var navOpen = $("#nav") && $("#nav").classList.contains("open");
+    if (!navOpen) hdr.classList.toggle("hide", y > 500 && y > lastY + 2 && !reduced);
+    if (y < lastY - 2) hdr.classList.remove("hide");
+    lastY = y;
+    if (prog) prog.style.transform = "scaleX(" + (h > 0 ? y / h : 0) + ")";
+    var past = y > (hero ? hero.offsetHeight - 120 : 600);
+    if (dock) dock.classList.toggle("show", past);
+    if (mbar) mbar.classList.toggle("show", past && !bookVisible && !document.querySelector("dialog[open]"));
   }
   window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
@@ -454,4 +461,221 @@
     back.addEventListener("click", function () { go(cur - 1); });
     go(0);
   }
+
+  /* ================= v3 ================= */
+  var CAL_URL = "https://calendly.com/hassambilal299/30min";
+  fetch("form.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { if (j && /^https:\/\/calendly\.com\//.test(j.calendly || "")) { CAL_URL = j.calendly; var dl = $("#calDirect"); if (dl) dl.href = CAL_URL; } }).catch(function () {});
+
+  function openDlg(d) { if (!d) return; if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute("open", ""); onScroll(); }
+  function closeDlg(d) { if (!d) return; if (d.close) d.close(); else d.removeAttribute("open"); onScroll(); }
+  $$(".modal").forEach(function (m) {
+    m.addEventListener("click", function (e) { if (e.target === m) closeDlg(m); });
+    $$("[data-mclose]", m).forEach(function (x) { x.addEventListener("click", function () { closeDlg(m); }); });
+    m.addEventListener("close", onScroll);
+  });
+
+  /* Book a call: Calendly in a modal */
+  var calM = $("#calModal"), calF = $("#calFrame");
+  function openCal(plan) {
+    var u = CAL_URL + (CAL_URL.indexOf("?") < 0 ? "?" : "&") + "embed_domain=" + encodeURIComponent(location.hostname || "intivist.com") +
+      "&embed_type=Inline&hide_gdpr_banner=1&primary_color=003ad3" + (plan ? "&a1=" + encodeURIComponent("Interested in: " + plan) : "");
+    if (calF.getAttribute("src") !== u) calF.setAttribute("src", u);
+    closeDlg($("#mailModal"));
+    openDlg(calM);
+  }
+  $$("[data-cal]").forEach(function (b) {
+    b.addEventListener("click", function (e) {
+      e.preventDefault();
+      var plan = b.getAttribute("data-plan") || (b.id === "pdCta" ? ($("#pdTitle").textContent || "").replace(" Growth Program", "") : "");
+      closeDock(); closeNav && closeNav();
+      openCal(plan);
+    });
+  });
+
+  /* Email us: auto-send modal (Web3Forms -> our inbox) */
+  var mailM = $("#mailModal"), mf = $("#mailForm"), mOut = $("#mailOut"), mBtn = $("#mailBtn");
+  function openMail(topic) {
+    if (topic) { var r = $('input[name="topic"][value="' + topic + '"]', mf); if (r) r.checked = true; }
+    mOut.hidden = true; closeDlg(calM); openDlg(mailM);
+    setTimeout(function () { var n = $("#mName"); if (n && !n.value) try { n.focus(); } catch (e) {} }, 80);
+  }
+  $$("[data-email]").forEach(function (b) {
+    b.addEventListener("click", function (e) { e.preventDefault(); closeDock(); closeNav && closeNav(); openMail(b.getAttribute("data-topic")); });
+  });
+  function msay(state, html) { mOut.hidden = false; mOut.setAttribute("data-state", state); mOut.innerHTML = html; }
+  if (mf) mf.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = new FormData(mf), bad = [];
+    [["name", function (v) { return v.length > 1; }], ["email", okEmail], ["message", function (v) { return v.length > 3; }]].forEach(function (f) {
+      var el = mf.elements[f[0]], v = (d.get(f[0]) || "").toString().trim(), ok = f[1](v);
+      el.classList.toggle("bad", !ok); if (!ok) bad.push(el);
+    });
+    if (bad.length) { msay("err", "Please add your name, a valid email and a short message."); bad[0].focus(); return; }
+    if (d.get("botcheck")) return;
+    if (!KEY) { msay("err", 'The form is offline right now. Please email <a href="mailto:info@intivist.com">info@intivist.com</a> directly.'); return; }
+    mBtn.disabled = true; mBtn.textContent = "Sending...";
+    var p = new FormData();
+    p.append("access_key", KEY);
+    p.append("subject", "New email from intivist.com: " + d.get("topic") + " (" + d.get("name") + ")");
+    p.append("from_name", "Intivist website");
+    p.append("replyto", d.get("email"));
+    ["topic", "name", "email", "company", "phone", "message"].forEach(function (n) { p.append(n, (d.get(n) || "").toString()); });
+    fetch("https://api.web3forms.com/submit", { method: "POST", body: p })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.success) { mf.reset(); msay("ok", "Sent. It&rsquo;s in our inbox now, and we&rsquo;ll reply to " + esc(d.get("email")) + " within one business day."); }
+        else msay("err", 'Something went wrong. Please email <a href="mailto:info@intivist.com">info@intivist.com</a> directly.');
+      })
+      .catch(function () { msay("err", 'Couldn&rsquo;t send. Check your connection, or email <a href="mailto:info@intivist.com">info@intivist.com</a>.'); })
+      .then(function () { mBtn.disabled = false; mBtn.innerHTML = 'Send email <span class="arr">&rarr;</span>'; });
+  });
+
+  /* floating dock */
+  var dockBtn = $("#dockBtn"), dockMenu = $("#dockMenu");
+  function closeDock() { if (!dockMenu) return; dockMenu.hidden = true; dockBtn.setAttribute("aria-expanded", "false"); }
+  if (dockBtn) {
+    dockBtn.addEventListener("click", function (e) { e.stopPropagation(); var o = dockMenu.hidden; dockMenu.hidden = !o; dockBtn.setAttribute("aria-expanded", String(o)); });
+    document.addEventListener("click", function (e) { if (!$("#dock").contains(e.target)) closeDock(); });
+    $$("a", dockMenu).forEach(function (a) { a.addEventListener("click", closeDock); });
+  }
+
+  /* announcement bar */
+  var tb = $("#topbar");
+  try { if (sessionStorage.getItem("tbx")) tb.classList.add("gone"); } catch (e) {}
+  if ($("#topbarX")) $("#topbarX").addEventListener("click", function () { tb.classList.add("gone"); try { sessionStorage.setItem("tbx", 1); } catch (e) {} });
+
+
+  /* split headline */
+  $$(".split").forEach(function (h) {
+    var i = 0;
+    (function wrapW(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 3) {
+          var f = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(function (t) {
+            if (!t) return;
+            if (/^\s+$/.test(t)) { f.appendChild(document.createTextNode(" ")); return; }
+            var o = document.createElement("span"); o.className = "sw";
+            var s = document.createElement("span"); s.textContent = t; s.style.setProperty("--i", i++);
+            o.appendChild(s); f.appendChild(o);
+          });
+          n.parentNode.replaceChild(f, n);
+        } else if (n.nodeType === 1) wrapW(n);
+      });
+    })(h);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { h.classList.add("go"); }); });
+  });
+
+  var fine = window.matchMedia && matchMedia("(hover:hover) and (pointer:fine)").matches;
+
+  /* tilt + spotlight cards */
+  if (fine && !reduced) $$(".tilt").forEach(function (c) {
+    var lift = c.classList.contains("pop") && window.innerWidth > 1100 ? -16 : -6;
+    c.addEventListener("mousemove", function (e) {
+      var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      c.style.setProperty("--mx", (x * 100) + "%"); c.style.setProperty("--my", (y * 100) + "%");
+      c.style.transition = "transform .15s ease-out, box-shadow .3s, border-color .3s, background .3s";
+      c.style.transform = "perspective(900px) rotateX(" + ((0.5 - y) * 6).toFixed(2) + "deg) rotateY(" + ((x - 0.5) * 8).toFixed(2) + "deg) translateY(" + lift + "px)";
+    });
+    c.addEventListener("mouseleave", function () { c.style.transition = "transform .6s var(--ease), box-shadow .3s, border-color .3s, background .3s"; c.style.transform = ""; });
+  });
+
+  /* magnetic buttons */
+  if (fine && !reduced) $$(".btn-mag").forEach(function (b) {
+    b.addEventListener("mousemove", function (e) {
+      var r = b.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
+      b.style.transform = "translate(" + (x * 0.18).toFixed(1) + "px," + (y * 0.3).toFixed(1) + "px)";
+    });
+    b.addEventListener("mouseleave", function () { b.style.transform = ""; });
+  });
+
+  /* click ripple on every button */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".btn"); if (!b || reduced) return;
+    var r = b.getBoundingClientRect(), s = Math.max(r.width, r.height), rip = document.createElement("span");
+    rip.className = "rip"; rip.style.width = rip.style.height = s + "px";
+    rip.style.left = (e.clientX - r.left - s / 2) + "px"; rip.style.top = (e.clientY - r.top - s / 2) + "px";
+    b.appendChild(rip); setTimeout(function () { rip.remove(); }, 650);
+  });
+
+  /* hero mouse parallax */
+  var hv = $("#heroVis");
+  if (hv && fine && !reduced) {
+    hero.addEventListener("mousemove", function (e) {
+      var x = e.clientX / window.innerWidth - 0.5, y = e.clientY / window.innerHeight - 0.5;
+      $$("[data-depth]", hv).forEach(function (el) { var d = +el.getAttribute("data-depth"); el.style.translate = (-x * d).toFixed(1) + "px " + (-y * d).toFixed(1) + "px"; });
+    });
+  }
+
+  /* spotlight on dark sections */
+  if (fine && !reduced) $$(".spot-dark").forEach(function (s) {
+    s.addEventListener("mousemove", function (e) { var r = s.getBoundingClientRect(); s.style.setProperty("--sx", (e.clientX - r.left) + "px"); s.style.setProperty("--sy", (e.clientY - r.top) + "px"); s.style.setProperty("--so", 1); });
+    s.addEventListener("mouseleave", function () { s.style.setProperty("--so", 0); });
+  });
+
+  /* lazy videos: play in view, pause out of view */
+  var vids = $$("video[data-src]");
+  if ("IntersectionObserver" in window) {
+    var vio2 = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) {
+          if (!v.getAttribute("src")) { v.src = v.getAttribute("data-src"); }
+          if (!reduced) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        } else if (!v.paused) v.pause();
+      });
+    }, { rootMargin: "200px 0px", threshold: 0.15 });
+    vids.forEach(function (v) { vio2.observe(v); });
+  }
+
+  /* cinematic frame grows to full width; big marquee moves with scroll */
+  var cf = $("#cineFrame"), bm = $("#bigmq"), bmX = 0, bmLast = window.scrollY;
+  function cine() {
+    if (cf && !reduced) {
+      var r = cf.getBoundingClientRect(), vh = window.innerHeight;
+      var p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.9)));
+      cf.style.setProperty("--cs", (0.88 + 0.12 * p).toFixed(4));
+      cf.style.setProperty("--cr", (32 - 20 * p).toFixed(1) + "px");
+    }
+  }
+  window.addEventListener("scroll", cine, { passive: true }); cine();
+  if (bm && !reduced) {
+    var half = 0, bmVis = false;
+    function measure() { half = bm.scrollWidth / 2; }
+    measure(); window.addEventListener("resize", measure); window.addEventListener("load", measure);
+    new IntersectionObserver(function (es) { bmVis = es[0].isIntersecting; }).observe(bm);
+    (function loop() {
+      var y = window.scrollY, dy = y - bmLast; bmLast = y;
+      if (bmVis && half) { bmX = (bmX + 0.6 + Math.abs(dy) * 0.5) % half; bm.style.transform = "translate3d(" + (-bmX) + "px,0,0)"; }
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  /* terminal call log types in */
+  var tl = $("#termLog");
+  if (tl) {
+    var lis = $$("li", tl);
+    if (reduced || !("IntersectionObserver" in window)) lis.forEach(function (l) { l.classList.add("on"); });
+    else new IntersectionObserver(function (es, ob) {
+      if (!es[0].isIntersecting) return; ob.disconnect();
+      lis.forEach(function (l, i) { setTimeout(function () { l.classList.add("on"); }, 300 + i * 650); });
+    }, { threshold: 0.4 }).observe(tl);
+  }
+
+  /* stacking cards shrink as the next one covers them */
+  var sts = $$(".st");
+  if (sts.length && !reduced) {
+    function stack() {
+      sts.forEach(function (s, i) {
+        var n = sts[i + 1]; if (!n) return;
+        var a = s.getBoundingClientRect(), b = n.getBoundingClientRect();
+        var p = Math.min(1, Math.max(0, 1 - (b.top - a.top) / a.height));
+        s.style.transform = "scale(" + (1 - p * 0.05).toFixed(4) + ")";
+        s.style.filter = p > 0.02 ? "brightness(" + (1 - p * 0.12).toFixed(3) + ")" : "";
+      });
+    }
+    window.addEventListener("scroll", stack, { passive: true }); stack();
+  }
+
 })();

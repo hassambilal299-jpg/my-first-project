@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Intivist | AI Growth Agency for HVAC &amp; Roofing Companies</title>
-<meta name="description" content="More booked calls for 7-8 figure HVAC and roofing companies. A talking website that answers out loud and books jobs 24/7, plus the ads, automations and social to keep your trucks full.">
+<meta name="description" content="The growth agency for HVAC and roofing companies. A Talking Website that answers out loud and books jobs 24/7, plus the AI agents, automations, ads and social to keep your trucks full.">
 <link rel="canonical" href="https://intivist.com/">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#003AD3">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Intivist">
@@ -25,6 +25,8 @@
 <meta name="twitter:description" content="A website that talks to your customers and books jobs 24/7.">
 <meta name="twitter:image" content="https://intivist.com/img/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://calendly.com">
+<link rel="preconnect" href="https://api.web3forms.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap">
 <link rel="preload" as="image" href="img/tech-portrait-800.webp" type="image/webp">
@@ -34,7 +36,7 @@
 {"@context":"https://schema.org","@graph":[
 {"@type":"ProfessionalService","@id":"https://intivist.com/#org","name":"Intivist","url":"https://intivist.com/","logo":"https://intivist.com/logo-dark.png","image":"https://intivist.com/img/og.jpg",
 "description":"AI growth agency for US HVAC and roofing companies: talking websites, AI agents, automations, ads and social media.",
-"areaServed":{"@type":"Country","name":"United States"},
+"email":"info@intivist.com","areaServed":{"@type":"Country","name":"United States"},
 "founder":{"@type":"Person","name":"Hassam Bilal"},
 "serviceType":["Website design for HVAC companies","Website design for roofing companies","AI voice agents","Marketing automation","Google Ads management","Social media management"]},
 {"@type":"FAQPage","mainEntity":[
@@ -49,21 +51,34 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"><span id="progress"></span></div>
+
+<div class="topbar" id="topbar">
+  <div class="wrap topbar-in">
+    <p><span class="dot"></span><span><b>Founding HVAC partner:</b> <span class="tb-l">we&rsquo;re building one Talking Website free.</span><span class="tb-s">Talking Website built free.</span> 1 spot left.</span></p>
+    <a href="#book" data-plan="Founding offer" class="topbar-link">Apply now <span class="arr">&rarr;</span></a>
+    <button class="topbar-x" id="topbarX" aria-label="Dismiss announcement">&times;</button>
+  </div>
+</div>
 
 <header class="hdr" id="top">
   <div class="wrap hdr-in">
     <a class="brand" href="#top" aria-label="Intivist home"><img src="logo-dark.png" alt="Intivist" width="123" height="45"></a>
     <nav class="nav" id="nav" aria-label="Main">
+      <a href="#talking">Talking Website</a>
       <a href="#programs">Programs</a>
       <a href="#system">The system</a>
       <a href="#trades">HVAC &amp; Roofing</a>
       <a href="#process">How we work</a>
       <a href="#faq">FAQ</a>
-      <a class="btn btn-primary nav-cta" href="#book">Book a call</a>
+      <div class="nav-ctas">
+        <button class="btn btn-line" data-email>Email us</button>
+        <button class="btn btn-primary" data-cal>Book a call</button>
+      </div>
     </nav>
     <div class="hdr-cta">
-      <a class="btn btn-line" href="#demo">Hear it talk</a>
-      <a class="btn btn-primary" href="#book">Book a strategy call</a>
+      <button class="btn btn-ghost" data-email><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>Email us</button>
+      <button class="btn btn-primary btn-mag" data-cal>Book a call</button>
     </div>
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
   </div>
@@ -74,36 +89,41 @@
 <!-- HERO -->
 <section class="hero">
   <div class="hero-grid" aria-hidden="true"></div>
+  <div class="hero-glow" aria-hidden="true"></div>
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <p class="pill rv"><span class="dot"></span>Founding HVAC partner spot open: 1 left</p>
-      <p class="eyebrow rv">AI growth agency for the trades</p>
-      <h1 class="rv">More booked calls for 7&ndash;8 figure <span class="hl">HVAC &amp; roofing companies</span></h1>
-      <p class="lead rv">Your website <b>answers the phone, quotes the visit and books the job</b>: at 2&nbsp;AM, in a heat wave, in the middle of storm season. Then we run the ads, follow-up and social that keep <b>your trucks full all year</b>.</p>
+      <p class="pill rv"><span class="dot"></span>Founding HVAC partner spot open &middot; 1 left</p>
+      <p class="eyebrow rv">The growth agency for HVAC &amp; roofing</p>
+      <h1 class="split">More booked calls for 7&ndash;8 figure <span class="hl">HVAC &amp; roofing companies.</span></h1>
+      <p class="lead rv">We build and run your whole online presence, front end and back end. Your website <b>answers the phone, quotes the visit and books the job</b> at 2&nbsp;AM. Behind it sit the AI agents, automations, ads and social that keep <b>your trucks full all year</b>.</p>
       <div class="cta-row rv">
-        <a class="btn btn-primary btn-lg" href="#book">Book a strategy call <span class="arr">&rarr;</span></a>
-        <a class="btn btn-line btn-lg" href="#demo">Hear it answer a call</a>
+        <button class="btn btn-primary btn-lg btn-mag" data-cal>Book a strategy call <span class="arr">&rarr;</span></button>
+        <a class="btn btn-line btn-lg" href="#talking"><span class="play" aria-hidden="true"></span>Hear it answer a call</a>
       </div>
+      <p class="soft rv">Not ready for a call? <button class="link-btn" data-email>Send us an email</button> and we&rsquo;ll reply within one business day.</p>
       <ul class="checks rv">
-        <li>No cut of your ad spend</li><li>Month-to-month</li><li>Live in 14 days</li>
+        <li>No cut of your ad spend</li><li>Month-to-month after setup</li><li>Live in 14 days</li>
       </ul>
     </div>
-    <div class="hero-vis rv">
-      <figure class="hero-photo">
-        <img src="img/tech-portrait-800.webp" srcset="img/tech-portrait-800.webp 800w, img/tech-portrait-1600.webp 1600w" sizes="(max-width:900px) 90vw, 520px" alt="Trade business owner holding a yellow hard hat" width="800" height="1199" fetchpriority="high">
+    <div class="hero-vis rv" id="heroVis">
+      <figure class="hero-photo" data-depth="8">
+        <img src="img/tech-portrait-800.webp" srcset="img/tech-portrait-800.webp 800w, img/tech-portrait-1600.webp 1600w" sizes="(max-width:900px) 90vw, 520px" alt="Trades business owner holding a yellow hard hat" width="800" height="1199" fetchpriority="high">
       </figure>
-      <div class="float f-book">
+      <div class="float f-book" data-depth="22">
         <p class="f-tag"><span class="live"></span>New job booked &middot; 2:14 AM</p>
         <p class="f-title">No-heat call &middot; furnace, 14 yrs</p>
-        <p class="f-meta">Tomorrow 7:30 AM &middot; added to dispatch board</p>
+        <p class="f-meta">Tomorrow 7:30 AM &middot; on the dispatch board</p>
       </div>
-      <div class="float f-voice">
+      <div class="float f-voice" data-depth="30">
         <div class="eqz" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
         <p>&ldquo;We have a tech on call tonight. Want the 7:30 slot?&rdquo;</p>
       </div>
+      <div class="float f-stat" data-depth="16">
+        <p class="f-n">0:04</p><p class="f-l">to answer, any hour</p>
+      </div>
     </div>
   </div>
-  <div class="tools" aria-label="Built to plug into the tools you already run">
+  <div class="tools">
     <p class="tools-h">Built to plug into the tools you already run</p>
     <div class="marquee"><div class="mq-track">
       <span>ServiceTitan</span><span>Housecall Pro</span><span>Jobber</span><span>Google Local Services Ads</span><span>Google Business Profile</span><span>Meta Ads</span><span>CallRail</span><span>FieldEdge</span><span>AccuLynx</span><span>JobNimbus</span>
@@ -113,168 +133,43 @@
 </section>
 
 <!-- STATEMENT (black) -->
-<section class="statement">
+<section class="statement spot-dark">
   <div class="wrap">
     <p class="eyebrow on-dark">The Intivist standard</p>
     <p class="say" data-words>Your techs are good. Your CSRs are good. But at 6:01&nbsp;PM the phones roll to voicemail, and the homeowner with no heat calls the next company on Google. <em>That&rsquo;s not a lead problem. It&rsquo;s a pickup problem.</em></p>
     <div class="facts">
-      <div class="fact rv"><p class="fact-n"><span data-count="24">0</span>/7</p><p>Calls, chats and web leads answered, nights, weekends and storm days included</p></div>
+      <div class="fact rv"><p class="fact-n"><span data-count="24">0</span>/7</p><p>Calls, chats and web leads answered, including nights, weekends and storm days</p></div>
       <div class="fact rv"><p class="fact-n">1st ring</p><p>No hold music, no &ldquo;leave a message&rdquo;, no callback the next morning</p></div>
       <div class="fact rv"><p class="fact-n"><span data-count="14">0</span> days</p><p>From kickoff call to a website that talks and books on your board</p></div>
-      <div class="fact rv"><p class="fact-n"><span data-count="2">0</span> trades</p><p>HVAC and roofing. That&rsquo;s it. We don&rsquo;t do dentists or lawyers</p></div>
+      <div class="fact rv"><p class="fact-n"><span data-count="2">0</span> trades</p><p>HVAC and roofing. That&rsquo;s it. No dentists, no lawyers, no restaurants</p></div>
     </div>
   </div>
 </section>
 
-<!-- WITHOUT / WITH -->
-<section class="sec vs" id="vs">
+<!-- TALKING WEBSITE (signature offer) -->
+<section class="sec talking" id="talking">
   <div class="wrap">
-    <div class="sec-head center">
-      <p class="eyebrow rv">Same call. Two endings.</p>
-      <h2 class="rv">A Tuesday night in July. <span class="hl">97&deg; outside.</span></h2>
-      <p class="sub rv">A homeowner&rsquo;s AC is blowing warm air at 9:47&nbsp;PM. Here&rsquo;s where the money goes.</p>
+    <div class="tw-head">
+      <div>
+        <p class="eyebrow rv">Our signature offer</p>
+        <h2 class="rv">The Talking Website. <span class="hl">Your best CSR, on every page, 24/7.</span></h2>
+      </div>
+      <p class="sub rv">Most HVAC and roofing sites are brochures with a contact form. Homeowners don&rsquo;t fill out forms at 9&nbsp;PM with no AC. They call the next company. The Talking Website answers them out loud, in your company&rsquo;s voice, and puts the job on your board.</p>
     </div>
-    <div class="toggle rv" role="tablist" aria-label="Compare">
-      <button role="tab" aria-selected="true" data-vs="without">Without Intivist</button>
-      <button role="tab" aria-selected="false" data-vs="with">With Intivist</button>
-      <span class="toggle-k" aria-hidden="true"></span>
-    </div>
-    <div class="vs-stage rv" data-state="without">
-      <ol class="tl tl-without">
-        <li><b>9:47 PM</b><span>Homeowner calls your number. It rings out to voicemail.</span></li>
-        <li><b>9:48 PM</b><span>They hang up without leaving a message. Nobody does in July.</span></li>
-        <li><b>9:51 PM</b><span>They call the next company on Google. That company picks up.</span></li>
-        <li><b>7:40 AM</b><span>Your CSR calls back the missed number. &ldquo;We already got someone, thanks.&rdquo;</span></li>
-        <li class="tl-end"><b>Lost</b><span>The repair ticket, the membership, and the $11k replacement three years from now.</span></li>
-      </ol>
-      <ol class="tl tl-with">
-        <li><b>9:47 PM</b><span>Homeowner calls or hits your site. Your AI answers on the first ring, out loud.</span></li>
-        <li><b>9:48 PM</b><span>It asks your questions: system age, thermostat, warm air or no air, anyone at risk.</span></li>
-        <li><b>9:49 PM</b><span>It quotes your after-hours diagnostic, straight from your price book.</span></li>
-        <li><b>9:50 PM</b><span>Booked into the 7:30 AM slot on your board. Text confirmation with your tech&rsquo;s photo.</span></li>
-        <li class="tl-end"><b>Won</b><span>Repair sold, Comfort Club signed, and the replacement lead is in your follow-up.</span></li>
-      </ol>
-    </div>
-  </div>
-</section>
-
-<!-- PROGRAMS -->
-<section class="sec programs" id="programs">
-  <div class="wrap">
-    <div class="sec-head center">
-      <p class="eyebrow rv">Our programs</p>
-      <h2 class="rv">Full-service growth programs <span class="hl">built for every stage of your shop</span></h2>
-      <p class="sub rv">From your first $1M to your first $10M and past it. One partner runs the website, the AI agents, the ads, the automations and the social, so you stop juggling five vendors who blame each other.</p>
-    </div>
-    <div class="progs">
-      <article class="prog rv">
-        <div class="prog-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
-        <p class="band">Under $1M</p>
-        <h3>Ignite</h3>
-        <p class="prog-out">Stop losing the calls you already paid for. Every call, chat and web lead answered in seconds and booked on your board.</p>
-        <ul><li>Talking website, built new</li><li>AI voice &amp; chat agent, 24/7</li><li>Missed-call text-back</li><li>Review requests after every job</li></ul>
-        <button class="more" data-prog="ignite">Learn more <span>&rarr;</span></button>
-      </article>
-      <article class="prog rv">
-        <div class="prog-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></div>
-        <p class="band">$1M&ndash;$3M</p>
-        <h3>Surge</h3>
-        <p class="prog-out">Turn a good season into a full board every month, including the shoulder months.</p>
-        <ul><li>Everything in Ignite</li><li>Google Ads &amp; LSA run for booked calls</li><li>Membership renewal &amp; tune-up campaigns</li><li>Lead source &amp; call tracking</li></ul>
-        <button class="more" data-prog="surge">Learn more <span>&rarr;</span></button>
-      </article>
-      <article class="prog pop rv">
-        <p class="pop-tag">Most popular</p>
-        <div class="prog-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></div>
-        <p class="band">$3M&ndash;$10M</p>
-        <h3>Dominate</h3>
-        <p class="prog-out">Own your market&rsquo;s replacement and storm work, and close the estimates you used to let go cold.</p>
-        <ul><li>Everything in Surge</li><li>Multi-channel ads: Google, LSA, Meta, YouTube</li><li>Social &amp; short-form video, done for you</li><li>AI follow-up on every unsold estimate</li></ul>
-        <button class="more" data-prog="dominate">Learn more <span>&rarr;</span></button>
-      </article>
-      <article class="prog rv">
-        <div class="prog-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18h18M4 18 3 7l5 4 4-6 4 6 5-4-1 11"/></svg></div>
-        <p class="band">$10M+</p>
-        <h3>Command</h3>
-        <p class="prog-out">A full growth department without the payroll: more locations, more trucks, more techs.</p>
-        <ul><li>Everything in Dominate</li><li>AI voice agent on your main phone line</li><li>Tech &amp; installer recruiting campaigns</li><li>Dedicated strategist, leadership reporting</li></ul>
-        <button class="more" data-prog="command">Learn more <span>&rarr;</span></button>
-      </article>
-    </div>
-    <p class="progs-note rv">Programs are sold as a full system, not &agrave; la carte. A great website with no traffic, or ads pointed at a site that can&rsquo;t book, just burns money. <a href="#book" class="link">Not sure which fits? We&rsquo;ll tell you on the call &rarr;</a></p>
-  </div>
-</section>
-
-<dialog class="pd" id="progDialog" aria-labelledby="pdTitle">
-  <div class="pd-in">
-    <button class="pd-x" data-close aria-label="Close">&times;</button>
-    <p class="band" id="pdBand"></p>
-    <h3 id="pdTitle"></h3>
-    <p class="pd-lead" id="pdLead"></p>
-    <div class="pd-cols" id="pdCols"></div>
-    <div class="pd-30"><p class="pd-h">What the first 30 days look like</p><ol id="pdSteps"></ol></div>
-    <div class="pd-foot"><a class="btn btn-primary" href="#book" id="pdCta" data-close>See if we&rsquo;re a fit</a><p>No pricing online. Every shop is different. You get a written number after a 30-minute call.</p></div>
-  </div>
-</dialog>
-
-<!-- SYSTEM (blue, pinned horizontal) -->
-<section class="system" id="system">
-  <div class="sys-pin">
-    <div class="wrap sys-head">
-      <p class="eyebrow on-dark">The system</p>
-      <h2>Six parts. <span class="hl-c">One machine that books jobs.</span></h2>
-      <p class="sub on-dark">Every piece feeds the next. The ads bring the call, the site answers it, the automations follow up, and the reports tell you what a booked call actually cost.</p>
-    </div>
-    <div class="sys-track" id="sysTrack">
-      <article class="sys-card">
-        <p class="sys-n">01</p><h3>Talking website</h3>
-        <p>A fast, premium site that answers questions out loud and books on your calendar. Built to sell replacements and memberships, not just look nice.</p>
-        <div class="mock m-site"><span class="m-bar"></span><span class="m-h"></span><span class="m-l"></span><span class="m-l s"></span><span class="m-btn">Book now</span></div>
-      </article>
-      <article class="sys-card">
-        <p class="sys-n">02</p><h3>AI voice &amp; chat agents</h3>
-        <p>Trained on your price book, service area and rules. Knows a gas smell is a safety call, and knows when to wake up the on-call tech.</p>
-        <div class="mock m-chat"><span class="b">AC&rsquo;s blowing warm air</span><span class="a">I can get a tech out at 7:30 AM.</span><span class="b">Book it</span></div>
-      </article>
-      <article class="sys-card">
-        <p class="sys-n">03</p><h3>Automations</h3>
-        <p>Missed-call text-back, review requests, unsold-estimate follow-up, membership renewals, tune-up reminders. All automatic, all in your name.</p>
-        <div class="mock m-flow"><span>Missed call</span><i></i><span>Text in 5 sec</span><i></i><span>Booked</span></div>
-      </article>
-      <article class="sys-card">
-        <p class="sys-n">04</p><h3>Ads that book calls</h3>
-        <p>Google Ads, Local Services Ads and Meta, run for booked jobs, not clicks. Budgets move with the season: heat waves, cold snaps, hail.</p>
-        <div class="mock m-bars"><i style="--h:34%"></i><i style="--h:48%"></i><i style="--h:42%"></i><i style="--h:66%"></i><i style="--h:80%"></i><i style="--h:94%"></i></div>
-      </article>
-      <article class="sys-card">
-        <p class="sys-n">05</p><h3>Social &amp; content</h3>
-        <p>Short-form video from your jobs, before-and-afters, crew spotlights and storm updates. Your trucks are the brand, so we put them in front of your town.</p>
-        <div class="mock m-grid"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      </article>
-      <article class="sys-card">
-        <p class="sys-n">06</p><h3>Reporting &amp; strategy</h3>
-        <p>One dashboard: calls, booked jobs, cost per booked call, close rate, revenue by source. Then a monthly call to decide where the next dollar goes.</p>
-        <div class="mock m-kpi"><span><b>Booked</b>this month</span><span><b>Cost</b>per booked call</span><span><b>Source</b>by revenue</span></div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- DEMO -->
-<section class="sec demo" id="demo">
-  <div class="wrap demo-in">
-    <div class="demo-copy">
-      <p class="eyebrow rv">Live demo</p>
-      <h2 class="rv">Don&rsquo;t take our word for it. <span class="hl">Talk to it.</span></h2>
-      <p class="sub rv">This is a demo for a sample HVAC company. Tap the mic and ask it out loud, or type. Try &ldquo;my AC is blowing warm air&rdquo;, &ldquo;how much is a new system?&rdquo; or &ldquo;I have hail damage&rdquo;.</p>
-      <ul class="ticks rv">
-        <li>Answers with <b>your</b> prices, service area and hours</li>
-        <li>Flags emergencies and pages your on-call tech</li>
-        <li>Books straight onto your board and texts the homeowner</li>
-      </ul>
-      <button class="btn btn-line btn-lg rv" data-start-demo>&#9654; Play a sample call</button>
-    </div>
-    <div class="demo-stage rv">
+    <div class="tw-in">
+      <div class="tw-feats">
+        <article class="tw-f rv tilt"><span class="tw-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM19 11a7 7 0 0 1-14 0M12 18v3"/></svg></span><div><h3>Answers out loud, or by text</h3><p>Homeowners ask the way they&rsquo;d ask your CSR: &ldquo;How much is a tune-up?&rdquo; &ldquo;Do you work with insurance?&rdquo; It answers with your prices and your rules.</p></div></article>
+        <article class="tw-f rv tilt"><span class="tw-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14h3"/></svg></span><div><h3>Books straight onto your board</h3><p>Real open slots from your calendar or field service software. A branded confirmation text goes out the second it&rsquo;s booked.</p></div></article>
+        <article class="tw-f rv tilt"><span class="tw-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.5"/></svg></span><div><h3>Knows an emergency when it hears one</h3><p>Gas smell or CO alarm? Safety instructions first, then your on-call tech gets paged. You set the rules. We test them with your team.</p></div></article>
+        <article class="tw-f rv tilt"><span class="tw-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span><div><h3>Sells while it answers</h3><p>Brings up your membership plan, financing and free replacement estimates at the right moment, the way your best CSR would.</p></div></article>
+        <div class="tw-ctas rv">
+          <button class="btn btn-primary btn-lg btn-mag" data-cal>Book a demo call <span class="arr">&rarr;</span></button>
+          <button class="btn btn-line btn-lg" data-start-demo><span class="play" aria-hidden="true"></span>Play a sample call</button>
+        </div>
+        <p class="tw-note rv">Included in every growth program. <b>Founding offer:</b> the first HVAC company gets it built free.</p>
+      </div>
+      <div class="demo-stage rv" id="demo">
+        <p class="demo-tag"><span class="live"></span>Live demo &middot; tap the mic and talk</p>
       <div class="talk" aria-label="Talking website live demo">
         <div class="talk-top">
           <div class="talk-id">
@@ -299,21 +194,245 @@
         <p class="talk-note">Demo for a sample company. Yours is trained on your services, prices and service area.</p>
       </div>
 
+      </div>
     </div>
   </div>
 </section>
 
-<!-- TRADES -->
+<!-- WITHOUT / WITH -->
+<section class="sec vs" id="vs">
+  <div class="wrap">
+    <div class="sec-head center">
+      <p class="eyebrow rv">Same call. Two endings.</p>
+      <h2 class="rv">A Tuesday night in July. <span class="hl">97&deg; outside.</span></h2>
+      <p class="sub rv">A homeowner&rsquo;s AC is blowing warm air at 9:47&nbsp;PM. Flip the switch and see where the money goes.</p>
+    </div>
+    <div class="toggle rv" role="tablist" aria-label="Compare">
+      <button role="tab" aria-selected="true" data-vs="without">Without Intivist</button>
+      <button role="tab" aria-selected="false" data-vs="with">With Intivist</button>
+      <span class="toggle-k" aria-hidden="true"></span>
+    </div>
+    <div class="vs-stage rv" data-state="without">
+      <ol class="tl tl-without">
+        <li><b>9:47 PM</b><span>Homeowner calls your number. It rings out to voicemail.</span></li>
+        <li><b>9:48 PM</b><span>They hang up without leaving a message. Nobody leaves one in July.</span></li>
+        <li><b>9:51 PM</b><span>They call the next company on Google. That company picks up.</span></li>
+        <li><b>7:40 AM</b><span>Your CSR calls back the missed number. &ldquo;We already got someone, thanks.&rdquo;</span></li>
+        <li class="tl-end"><b>Lost</b><span>The repair ticket, the membership, and the $11k replacement three years from now.</span></li>
+      </ol>
+      <ol class="tl tl-with">
+        <li><b>9:47 PM</b><span>Homeowner calls or hits your site. Your AI answers on the first ring, out loud.</span></li>
+        <li><b>9:48 PM</b><span>It asks your questions: system age, thermostat, warm air or no air, anyone at risk.</span></li>
+        <li><b>9:49 PM</b><span>It quotes your after-hours diagnostic, straight from your price book.</span></li>
+        <li><b>9:50 PM</b><span>Booked into the 7:30 AM slot on your board. Confirmation text with your tech&rsquo;s photo.</span></li>
+        <li class="tl-end"><b>Won</b><span>Repair sold, membership signed, and the replacement lead sits in your follow-up.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- CINEMATIC VIDEO BAND -->
+<section class="cine" id="work">
+  <div class="cine-frame" id="cineFrame">
+    <video class="cine-v" muted loop playsinline preload="none" poster="vid/rooftop-hvac.webp" data-src="vid/rooftop-hvac.mp4" aria-hidden="true"></video>
+    <div class="cine-shade"></div>
+    <div class="wrap cine-copy">
+      <p class="eyebrow on-dark rv">Built around the work</p>
+      <h2 class="rv">We don&rsquo;t market &ldquo;home services.&rdquo; <span class="hl-c">We market no-heat calls and hail claims.</span></h2>
+    </div>
+  </div>
+  <div class="bigmq" aria-hidden="true"><div class="bigmq-track" id="bigmq">
+    <span>No-heat calls</span><span>Change-outs</span><span>Hail claims</span><span>Re-roofs</span><span>Memberships</span><span>Heat pumps</span><span>Inspections</span><span>Tune-ups</span>
+    <span>No-heat calls</span><span>Change-outs</span><span>Hail claims</span><span>Re-roofs</span><span>Memberships</span><span>Heat pumps</span><span>Inspections</span><span>Tune-ups</span>
+  </div></div>
+</section>
+
+<!-- PROGRAMS -->
+<section class="sec programs" id="programs">
+  <div class="wrap">
+    <div class="sec-head center">
+      <p class="eyebrow rv">Growth programs</p>
+      <h2 class="rv">Your entire online presence, <span class="hl">built for every stage of your shop</span></h2>
+      <p class="sub rv">Website, AI agents, automations, ads and social, run as one system by one team. Pick the program that matches where you are. If you&rsquo;re between two, we&rsquo;ll tell you straight.</p>
+    </div>
+    <div class="progs">
+      <article class="prog rv tilt">
+        <div class="prog-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+        <p class="band">Under $1M</p>
+        <h3>Ignite</h3>
+        <p class="prog-out">Stop losing the calls you already paid for. Every call, chat and web lead answered in seconds and booked on your board.</p>
+        <ul><li>Talking Website, built new</li><li>AI voice &amp; chat agent, 24/7</li><li>Missed-call text-back</li><li>Review requests after every job</li></ul>
+        <button class="more" data-prog="ignite">Learn more <span>&rarr;</span></button>
+      </article>
+      <article class="prog rv tilt">
+        <div class="prog-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></div>
+        <p class="band">$1M&ndash;$3M</p>
+        <h3>Surge</h3>
+        <p class="prog-out">Turn a good season into a full board every month, shoulder months included.</p>
+        <ul><li>Everything in Ignite</li><li>Google Ads &amp; LSA run for booked calls</li><li>Membership renewal &amp; tune-up campaigns</li><li>Call tracking by lead source</li></ul>
+        <button class="more" data-prog="surge">Learn more <span>&rarr;</span></button>
+      </article>
+      <article class="prog pop rv tilt">
+        <p class="pop-tag">Most popular</p>
+        <div class="prog-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></div>
+        <p class="band">$3M&ndash;$10M</p>
+        <h3>Dominate</h3>
+        <p class="prog-out">Own your market&rsquo;s replacement and storm work, and close the estimates you used to let go cold.</p>
+        <ul><li>Everything in Surge</li><li>Ads on Google, LSA, Meta &amp; YouTube</li><li>Social &amp; short-form video, done for you</li><li>AI follow-up on every unsold estimate</li></ul>
+        <button class="more" data-prog="dominate">Learn more <span>&rarr;</span></button>
+      </article>
+      <article class="prog rv tilt">
+        <div class="prog-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18h18M4 18 3 7l5 4 4-6 4 6 5-4-1 11"/></svg></div>
+        <p class="band">$10M+</p>
+        <h3>Command</h3>
+        <p class="prog-out">A full growth department without the payroll. Built for more locations, more trucks and more techs.</p>
+        <ul><li>Everything in Dominate</li><li>AI voice agent on your main phone line</li><li>Tech &amp; installer recruiting campaigns</li><li>Dedicated strategist, leadership reporting</li></ul>
+        <button class="more" data-prog="command">Learn more <span>&rarr;</span></button>
+      </article>
+    </div>
+    <div class="progs-foot rv">
+      <p>Programs are sold as a full system, not &agrave; la carte. A great website with no traffic, or ads pointed at a site that can&rsquo;t book, just burns money.</p>
+      <div class="progs-btns"><button class="btn btn-primary btn-mag" data-cal>Find my program on a call</button><button class="btn btn-line" data-email>Ask by email</button></div>
+    </div>
+  </div>
+</section>
+
+<dialog class="pd" id="progDialog" aria-labelledby="pdTitle">
+  <div class="pd-in">
+    <button class="pd-x" data-close aria-label="Close">&times;</button>
+    <p class="band" id="pdBand"></p>
+    <h3 id="pdTitle"></h3>
+    <p class="pd-lead" id="pdLead"></p>
+    <div class="pd-cols" id="pdCols"></div>
+    <div class="pd-30"><p class="pd-h">What the first 30 days look like</p><ol id="pdSteps"></ol></div>
+    <div class="pd-foot">
+      <button class="btn btn-primary" id="pdCta" data-cal data-close>Book a call about this program</button>
+      <button class="btn btn-line" id="pdMail" data-email data-topic="Growth program" data-close>Email us about it</button>
+      <p>No pricing online. Every shop is different. You get a written number after a 30-minute call.</p>
+    </div>
+  </div>
+</dialog>
+
+<!-- SYSTEM (blue, pinned horizontal) -->
+<section class="system" id="system">
+  <div class="sys-pin">
+    <div class="wrap sys-head">
+      <p class="eyebrow on-dark">The system</p>
+      <h2>Front end and back end. <span class="hl-c">One machine that books jobs.</span></h2>
+      <p class="sub on-dark">Every piece feeds the next. The ads bring the call, the site answers it, the automations follow up, and the reports tell you what a booked call actually cost. Scroll to see all six.</p>
+    </div>
+    <div class="sys-track" id="sysTrack">
+      <article class="sys-card tilt">
+        <p class="sys-n">01 &middot; Front end</p><h3>Talking Website</h3>
+        <p>A fast, premium site that answers questions out loud and books on your calendar. Built to sell replacements and memberships, not just look nice.</p>
+        <div class="mock m-site"><span class="m-bar"></span><span class="m-h"></span><span class="m-l"></span><span class="m-l s"></span><span class="m-btn">Book now</span></div>
+      </article>
+      <article class="sys-card tilt">
+        <p class="sys-n">02 &middot; Back end</p><h3>AI voice &amp; chat agents</h3>
+        <p>Trained on your price book, service area and rules. It knows a gas smell is a safety call, and it knows when to wake up the on-call tech.</p>
+        <div class="mock m-chat"><span class="b">AC&rsquo;s blowing warm air</span><span class="a">I can get a tech out at 7:30 AM.</span><span class="b">Book it</span></div>
+      </article>
+      <article class="sys-card tilt">
+        <p class="sys-n">03 &middot; Back end</p><h3>Automations</h3>
+        <p>Missed-call text-back, review requests, unsold-estimate follow-up, membership renewals and tune-up reminders. All automatic, all in your name.</p>
+        <div class="mock m-flow"><span>Missed call</span><i></i><span>Text in 5 sec</span><i></i><span>Booked</span></div>
+      </article>
+      <article class="sys-card tilt">
+        <p class="sys-n">04 &middot; Demand</p><h3>Ads that book calls</h3>
+        <p>Google Ads, Local Services Ads and Meta, run for booked jobs, not clicks. Budgets move with the season: heat waves, cold snaps, hail.</p>
+        <div class="mock m-bars"><i style="--h:34%"></i><i style="--h:48%"></i><i style="--h:42%"></i><i style="--h:66%"></i><i style="--h:80%"></i><i style="--h:94%"></i></div>
+      </article>
+      <article class="sys-card tilt">
+        <p class="sys-n">05 &middot; Brand</p><h3>Social &amp; content</h3>
+        <p>Short-form video from your jobs, before-and-afters, crew spotlights and storm updates. Your trucks are the brand, so we put them in front of your town.</p>
+        <div class="mock m-grid"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </article>
+      <article class="sys-card tilt">
+        <p class="sys-n">06 &middot; Control</p><h3>Reporting &amp; strategy</h3>
+        <p>One dashboard: calls, booked jobs, cost per booked call, close rate and revenue by source. Then a monthly call to decide where the next dollar goes.</p>
+        <div class="mock m-kpi"><span><b>Booked</b>this month</span><span><b>Cost</b>per booked call</span><span><b>Source</b>by revenue</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- STANDARD / COMPARISON -->
+<section class="sec standard" id="standard">
+  <div class="wrap">
+    <div class="std-head">
+      <div>
+        <p class="eyebrow rv">Why Intivist</p>
+        <h2 class="rv">We&rsquo;re not the cheap option. <span class="hl">We&rsquo;re the one that books the job.</span></h2>
+      </div>
+      <p class="sub rv">You&rsquo;ve probably been burned before: a template site, a monthly PDF full of &ldquo;impressions&rdquo; and a 12-month contract. Here&rsquo;s the difference, line by line.</p>
+    </div>
+    <div class="std-in">
+      <figure class="std-photo rv">
+        <img src="img/owner-800.webp" srcset="img/owner-800.webp 800w, img/owner-1600.webp 1600w" sizes="(max-width:900px) 90vw, 420px" alt="Business owner standing with arms crossed" width="800" height="533" loading="lazy">
+        <figcaption>You didn&rsquo;t start a company to babysit the phones.</figcaption>
+      </figure>
+      <div class="cmp rv" role="table" aria-label="Typical agency compared with Intivist">
+        <div class="cmp-row cmp-h" role="row"><span role="columnheader"></span><span role="columnheader">Typical agency</span><span role="columnheader">Intivist</span></div>
+        <div class="cmp-row" role="row"><span role="rowheader">Who they serve</span><span role="cell">Anyone with a credit card</span><span role="cell">HVAC &amp; roofing only</span></div>
+        <div class="cmp-row" role="row"><span role="rowheader">Your website</span><span role="cell">Template theme with a contact form</span><span role="cell">Custom build that talks and books</span></div>
+        <div class="cmp-row" role="row"><span role="rowheader">After 6 PM</span><span role="cell">&ldquo;We&rsquo;ll get back to you tomorrow&rdquo;</span><span role="cell">Answered on the first ring, 24/7</span></div>
+        <div class="cmp-row" role="row"><span role="rowheader">What they report</span><span role="cell">Clicks, impressions, &ldquo;reach&rdquo;</span><span role="cell">Booked calls, cost per booked call, revenue</span></div>
+        <div class="cmp-row" role="row"><span role="rowheader">Your ad spend</span><span role="cell">A cut or markup on top</span><span role="cell">No cut. Flat management fee</span></div>
+        <div class="cmp-row" role="row"><span role="rowheader">Contract</span><span role="cell">12-month lock-in</span><span role="cell">Month-to-month after setup</span></div>
+        <div class="cmp-row" role="row"><span role="rowheader">Who owns it</span><span role="cell">They hold your accounts</span><span role="cell">You own the domain, site, ad accounts &amp; data</span></div>
+      </div>
+    </div>
+    <div class="stds">
+      <div class="std rv tilt"><p class="std-n">&lt; 2 sec</p><p class="std-t">Page-load target</p><p>On every site we build. Slow sites lose calls on mobile, and most of your traffic is on a phone.</p></div>
+      <div class="std rv tilt"><p class="std-n">1 day</p><p class="std-t">Reply time</p><p>To any email or request from you, within one business day. Usually much faster.</p></div>
+      <div class="std rv tilt"><p class="std-n">14 days</p><p class="std-t">Kickoff to live</p><p>For the core build: site, agent, booking and automations, tested with your CSRs.</p></div>
+      <div class="std rv tilt"><p class="std-n">100%</p><p class="std-t">Yours</p><p>Domain, site, ad accounts, recordings and customer data. If you ever leave, it all stays with you.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- UNDER THE HOOD -->
+<section class="sec tech spot-dark" id="tech">
+  <div class="wrap tech-in">
+    <div>
+      <p class="eyebrow on-dark rv">Under the hood</p>
+      <h2 class="rv">Simple for your team. <span class="hl-c">Serious engineering underneath.</span></h2>
+      <p class="sub on-dark rv">Your CSRs don&rsquo;t have to learn anything new. Here&rsquo;s what runs behind the page.</p>
+      <ul class="specs">
+        <li class="rv"><b>Trained on your shop</b>Price book, service area, hours, membership plan, financing and the way you answer the phone.</li>
+        <li class="rv"><b>Books where you dispatch</b>Writes jobs to your calendar or field service software, so nobody re-types anything.</li>
+        <li class="rv"><b>Safety rules first</b>Gas, CO and electrical keywords trigger your safety script and page the on-call tech.</li>
+        <li class="rv"><b>Human handoff anytime</b>Any caller can ask for a person. It texts or calls your team with the full context.</li>
+        <li class="rv"><b>Every call logged</b>Transcripts, recordings and outcomes, tagged by lead source and job type.</li>
+        <li class="rv"><b>Fast &amp; monitored</b>Static, CDN-served pages and uptime monitoring, so the site is up when the storm hits.</li>
+      </ul>
+    </div>
+    <div class="term rv" aria-label="Sample call log with demo data">
+      <div class="term-top"><i></i><i></i><i></i><p>call-log &middot; sample (demo data)</p></div>
+      <ol class="term-log" id="termLog">
+        <li><time>21:47:03</time>inbound call &middot; source: <b>Google LSA</b></li>
+        <li><time>21:47:04</time>answered by voice agent &middot; &ldquo;Summit Heating &amp; Air, how can I help?&rdquo;</li>
+        <li><time>21:47:31</time>intent: <b>no-cool</b> &middot; system age 12 yrs &middot; no safety flags</li>
+        <li><time>21:48:10</time>quoted after-hours diagnostic &middot; from price book</li>
+        <li><time>21:48:42</time><em>booked</em> &middot; Wed 7:30 AM &middot; tech: Marcus</li>
+        <li><time>21:48:43</time>sms sent &middot; confirmation + tech photo</li>
+        <li><time>21:48:44</time>crm updated &middot; tag: <b>replacement-candidate</b></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- TRADES + WORK WALL -->
 <section class="sec trades" id="trades">
   <div class="wrap">
     <div class="sec-head">
       <p class="eyebrow rv">Industries we serve</p>
       <h2 class="rv">Two trades. <span class="hl">We know both cold.</span></h2>
-      <p class="sub rv">We don&rsquo;t market &ldquo;home services.&rdquo; We market no-heat calls, change-outs, hail claims and re-roofs, to the homeowners in your zip codes.</p>
+      <p class="sub rv">We market no-heat calls, change-outs, hail claims and re-roofs to the homeowners in your zip codes, in the words they actually search.</p>
     </div>
     <div class="trade-grid">
       <article class="trade rv">
-        <figure><img src="img/technician-800.webp" alt="HVAC technician servicing an outdoor condenser unit" width="800" height="533" loading="lazy"></figure>
+        <figure class="wipe"><img src="img/tech-panel-800.webp" srcset="img/tech-panel-800.webp 800w, img/tech-panel-1600.webp 1600w" sizes="(max-width:900px) 92vw, 600px" alt="Technician in a hard hat testing equipment at a panel" width="800" height="534" loading="lazy"></figure>
         <div class="trade-b">
           <p class="band">HVAC</p>
           <h3>Fill the board in July. And in April.</h3>
@@ -322,51 +441,39 @@
         </div>
       </article>
       <article class="trade rv">
-        <figure><img src="img/roofer-800.webp" alt="Roofer installing shingles on a residential roof" width="800" height="533" loading="lazy"></figure>
+        <figure class="wipe"><img src="img/roofer-800.webp" srcset="img/roofer-800.webp 800w, img/roofer-1600.webp 1600w" sizes="(max-width:900px) 92vw, 600px" alt="Roofer working on a residential roof" width="800" height="533" loading="lazy"></figure>
         <div class="trade-b">
           <p class="band">Roofing</p>
           <h3>Storms don&rsquo;t wait for office hours.</h3>
-          <p>When hail hits your zip codes, the phones melt and your crew is on a roof. Your site books the inspections, explains the claim process and filters out the tire kickers, so your sales reps only knock on real doors.</p>
+          <p>When hail hits your zip codes, the phones melt and your crew is on a roof. Your site books the inspections, explains the claim process and filters out the tire kickers, so your reps only knock on real doors.</p>
           <ul class="tags"><li>Storm &amp; hail response</li><li>Insurance restoration</li><li>Retail re-roofs</li><li>Free inspections</li><li>Gutters &amp; siding</li><li>Commercial</li></ul>
         </div>
       </article>
     </div>
+    <div class="wall">
+      <figure class="tile rv"><video muted loop playsinline preload="none" poster="vid/storm.webp" data-src="vid/storm.mp4" aria-hidden="true"></video><figcaption><b>Storm season</b>Hail-response campaigns live before the clouds clear</figcaption></figure>
+      <figure class="tile rv"><video muted loop playsinline preload="none" poster="vid/suburbs.webp" data-src="vid/suburbs.mp4" aria-hidden="true"></video><figcaption><b>Your service area</b>Every zip code you want, on Maps and in search</figcaption></figure>
+      <figure class="tile rv"><video muted loop playsinline preload="none" poster="vid/crew.webp" data-src="vid/crew.mp4" aria-hidden="true"></video><figcaption><b>Your crews</b>On camera, on social, building trust before the truck shows up</figcaption></figure>
+      <figure class="tile rv"><video muted loop playsinline preload="none" poster="vid/office-call.webp" data-src="vid/office-call.mp4" aria-hidden="true"></video><figcaption><b>Your office</b>Never on hold, never at voicemail</figcaption></figure>
+      <figure class="tile rv"><video muted loop playsinline preload="none" poster="vid/drill.webp" data-src="vid/drill.mp4" aria-hidden="true"></video><figcaption><b>Your craft</b>Before-and-afters that sell the next job</figcaption></figure>
+    </div>
   </div>
 </section>
 
-<!-- CALCULATOR (deep blue) -->
+<!-- CALCULATOR -->
 <section class="calc" id="calc">
   <div class="wrap calc-in">
     <div class="calc-copy">
       <p class="eyebrow on-dark rv">Run your own numbers</p>
       <h2 class="rv">What is voicemail <span class="hl-c">costing you every month?</span></h2>
-      <p class="sub on-dark rv">Move the sliders to match your shop. Most owners guess low on missed calls. Check your phone system&rsquo;s report after this.</p>
+      <p class="sub on-dark rv">Move the sliders to match your shop. Most owners guess low on missed calls, so check your phone system&rsquo;s report after this.</p>
+      <div class="calc-ctas rv"><button class="btn btn-white btn-mag" data-cal>Fix this on a call <span class="arr">&rarr;</span></button></div>
     </div>
     <div class="calc-box rv">
       <div class="rng"><label for="rMiss">Missed calls per week<b id="vMiss">15</b></label><input type="range" id="rMiss" min="1" max="60" value="15"></div>
       <div class="rng"><label for="rClose">Would have booked<b id="vClose">40%</b></label><input type="range" id="rClose" min="10" max="80" value="40" step="5"></div>
       <div class="rng"><label for="rTicket">Average ticket<b id="vTicket">$450</b></label><input type="range" id="rTicket" min="150" max="15000" value="450" step="50"></div>
-      <div class="calc-out"><p>Revenue walking to competitors each month</p><p class="calc-n" id="calcOut">$11,691</p><p class="calc-fine">Doesn&rsquo;t count the memberships and replacements that came with those customers.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- WHY -->
-<section class="sec why" id="why">
-  <div class="wrap why-in">
-    <figure class="why-photo rv">
-      <img src="img/owner-800.webp" srcset="img/owner-800.webp 800w, img/owner-1600.webp 1600w" sizes="(max-width:900px) 90vw, 460px" alt="Business owner standing with arms crossed" width="800" height="533" loading="lazy">
-      <figcaption>You didn&rsquo;t start a company to babysit the phones.</figcaption>
-    </figure>
-    <div>
-      <p class="eyebrow rv">The Intivist difference</p>
-      <h2 class="rv">Built for owners who are <span class="hl">done chasing vendors</span></h2>
-      <div class="why-grid">
-        <div class="why-c rv"><h3>Trades only</h3><p>HVAC and roofing, nothing else. We already know what a comfort advisor, a change-out and an adjuster meeting are.</p></div>
-        <div class="why-c rv"><h3>No cut of your ad spend</h3><p>Your ad budget goes to Google and Meta, not into our pocket. Flat management, in writing.</p></div>
-        <div class="why-c rv"><h3>Month-to-month</h3><p>After setup there&rsquo;s no long-term contract. We earn the next month by filling this one.</p></div>
-        <div class="why-c rv"><h3>You own everything</h3><p>Your domain, site, ad accounts, call recordings and customer data. If you leave, it all stays yours.</p></div>
-      </div>
+      <div class="calc-out"><p>Revenue walking to competitors each month</p><p class="calc-n" id="calcOut">$11,691</p><p class="calc-fine">That doesn&rsquo;t count the memberships and replacements those customers would have brought.</p></div>
     </div>
   </div>
 </section>
@@ -377,29 +484,32 @@
     <div class="sec-head center">
       <p class="eyebrow rv">How we work</p>
       <h2 class="rv">From kickoff to <span class="hl">a full board</span></h2>
-      <p class="sub rv">No surprises. Here&rsquo;s exactly what happens when you partner with us.</p>
+      <p class="sub rv">No surprises. Here&rsquo;s exactly what happens after you say go.</p>
     </div>
     <div class="stack">
-      <article class="st"><p class="st-k">Day 1</p><div><h3>Deep-dive kickoff</h3><p>We learn your price book, service area, membership plan, call scripts, financing offers and how dispatch works. Then we get access to your CRM and calendar.</p></div><img src="img/csr-phone-800.webp" alt="Office manager on a call at her laptop" width="800" height="533" loading="lazy"></article>
+      <article class="st"><p class="st-k">Day 1</p><div><h3>Deep-dive kickoff</h3><p>We learn your price book, service area, membership plan, call scripts, financing offers and how dispatch runs. Then we get access to your CRM and calendar.</p></div><img src="img/office-lead-800.webp" alt="Office manager smiling" width="800" height="1200" loading="lazy"></article>
       <article class="st"><p class="st-k">Days 2&ndash;14</p><div><h3>Build &amp; train</h3><p>New website, AI agent trained on your answers, calendar sync, ad accounts and automations. Your CSRs test-call it until they&rsquo;re happy with how it sounds.</p></div><img src="img/team-800.webp" alt="Team working together at a table" width="800" height="525" loading="lazy"></article>
-      <article class="st"><p class="st-k">Day 14</p><div><h3>Go live</h3><p>Launch, then weekly check-ins for the first 30 days. Every booked call, every missed opportunity, every fix, reported back to you.</p></div><img src="img/brazing-800.webp" alt="Technician brazing copper refrigerant lines" width="800" height="533" loading="lazy"></article>
-      <article class="st"><p class="st-k">Every month</p><div><h3>Strategy call</h3><p>Booked calls, cost per booked call, close rate and revenue by source. We set the budget for the season ahead, pushing before the first heat wave and before storm season.</p></div><img src="img/handshake-800.webp" alt="Hands joined together over a desk" width="800" height="1200" loading="lazy"></article>
+      <article class="st"><p class="st-k">Day 14</p><div><h3>Go live</h3><p>Launch, then weekly check-ins for the first 30 days. Every booked call, every missed opportunity and every fix gets reported back to you.</p></div><img src="img/brazing-800.webp" alt="Technician brazing copper refrigerant lines" width="800" height="533" loading="lazy"></article>
+      <article class="st"><p class="st-k">Every month</p><div><h3>Strategy call</h3><p>We review booked calls, cost per booked call, close rate and revenue by source. Then we set the budget for the season ahead: before the first heat wave, before storm season.</p></div><img src="img/office-win-800.webp" alt="Two colleagues celebrating at a desk" width="800" height="533" loading="lazy"></article>
     </div>
   </div>
 </section>
 
 <!-- FOUNDING (black) -->
-<section class="founding">
+<section class="founding spot-dark">
   <div class="wrap found-in">
     <div>
       <p class="eyebrow on-dark rv">Founding partner offer</p>
-      <h2 class="rv">One HVAC company gets the talking website <span class="hl-c">built free.</span></h2>
-      <p class="sub on-dark rv">We&rsquo;re picking one HVAC shop to be our first case study. You get the talking website built and live at no cost. We get your numbers and your story. Once it&rsquo;s taken, it&rsquo;s gone.</p>
-      <a class="btn btn-white btn-lg rv" href="#book" data-plan="Founding offer">Apply for the founding spot <span class="arr">&rarr;</span></a>
+      <h2 class="rv">One HVAC company gets the Talking Website <span class="hl-c">built free.</span></h2>
+      <p class="sub on-dark rv">We&rsquo;re picking one HVAC shop to be our first case study. You get the Talking Website built and live at no cost. We get your numbers and your story. Once it&rsquo;s taken, it&rsquo;s gone.</p>
+      <div class="found-btns rv">
+        <a class="btn btn-white btn-lg btn-mag" href="#book" data-plan="Founding offer">Apply for the founding spot <span class="arr">&rarr;</span></a>
+        <button class="btn btn-ghost-w btn-lg" data-email data-topic="Founding offer">Ask a question first</button>
+      </div>
     </div>
     <ul class="found-list rv">
-      <li><b>Who it&rsquo;s for</b>HVAC companies in the US running at least 3 trucks</li>
-      <li><b>What you get</b>New talking website, AI voice &amp; chat agent, calendar booking</li>
+      <li><b>Who it&rsquo;s for</b>US HVAC companies running at least 3 trucks</li>
+      <li><b>What you get</b>New Talking Website, AI voice &amp; chat agent, calendar booking</li>
       <li><b>What we ask</b>Honest feedback, and permission to share your results</li>
     </ul>
   </div>
@@ -411,16 +521,46 @@
     <div class="sec-head">
       <p class="eyebrow rv">FAQ</p>
       <h2 class="rv">Straight <span class="hl">answers.</span></h2>
-      <p class="sub rv">Still have a question? Ask it on the call. We&rsquo;ll tell you straight, including if we&rsquo;re not the right fit.</p>
+      <p class="sub rv">Still have a question? Ask it on a call or by email. We&rsquo;ll tell you straight, including if we&rsquo;re not the right fit.</p>
+      <div class="faq-btns rv"><button class="btn btn-primary" data-cal>Book a call</button><button class="btn btn-line" data-email>Email us</button></div>
     </div>
     <div class="acc">
-      <details class="rv"><summary>What is a talking website?</summary><p>A website with an AI assistant built in. Homeowners ask questions out loud or by typing, get real answers about your services, prices and service area, and book a job on your calendar, any hour of the day.</p></details>
+      <details class="rv"><summary>What is a Talking Website?</summary><p>A website with an AI assistant built in. Homeowners ask questions out loud or by typing, get real answers about your services, prices and service area, and book a job on your calendar any hour of the day.</p></details>
       <details class="rv"><summary>Does it work with ServiceTitan, Housecall Pro or Jobber?</summary><p>It&rsquo;s built to plug into the field service software you already run, so booked jobs land where your dispatchers already look. We confirm your exact setup on the kickoff call.</p></details>
       <details class="rv"><summary>What happens with emergencies like a gas smell?</summary><p>The agent follows your safety rules. Gas smells and CO alarms get safety instructions first, then your on-call tech is texted right away. You decide the rules, and we test them with your team before launch.</p></details>
-      <details class="rv"><summary>Will it sound like a robot?</summary><p>No. It uses a natural voice and your company&rsquo;s wording. Your CSRs test-call it before launch, and you can hand any conversation to a real person at any time.</p></details>
+      <details class="rv"><summary>Will it sound like a robot?</summary><p>No. It uses a natural voice and your company&rsquo;s wording. Your CSRs test-call it before launch, and any caller can ask for a real person at any time.</p></details>
       <details class="rv"><summary>Why don&rsquo;t you show pricing?</summary><p>Because a 3-truck shop and a 40-truck shop need different things. After a 30-minute call you get a written number for the program that fits, with no pressure.</p></details>
+      <details class="rv"><summary>Who will I actually work with?</summary><p>The same team that builds your system. You won&rsquo;t be handed off to an account manager reading a script.</p></details>
       <details class="rv"><summary>Is there a long-term contract?</summary><p>No. After setup, programs run month to month, and you own your domain, site, ad accounts and data.</p></details>
       <details class="rv"><summary>How fast are we live?</summary><p>Most companies are live about 14 days after the kickoff call.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT HUB -->
+<section class="sec hub" id="contact">
+  <div class="wrap">
+    <div class="sec-head center">
+      <p class="eyebrow rv">Get in touch</p>
+      <h2 class="rv">Pick how you want to talk. <span class="hl">We&rsquo;ll take it from there.</span></h2>
+    </div>
+    <div class="hub-grid">
+      <button class="hub-c hub-main rv tilt" data-cal>
+        <span class="hub-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4"/></svg></span>
+        <b>Book a call</b><span>30 minutes. See the Talking Website trained on your company and get a straight recommendation.</span><em>Pick a time &rarr;</em>
+      </button>
+      <button class="hub-c rv tilt" data-email>
+        <span class="hub-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg></span>
+        <b>Email us</b><span>Not ready for a call? Send a note to info@intivist.com from right here. We reply within one business day.</span><em>Write to us &rarr;</em>
+      </button>
+      <a class="hub-c rv tilt" href="#book">
+        <span class="hub-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7H4V5h11"/></svg></span>
+        <b>Get your plan</b><span>Answer 4 quick questions and get matched to a program, then pick a call slot.</span><em>Start, 45 sec &rarr;</em>
+      </a>
+      <a class="hub-c rv tilt" href="#demo">
+        <span class="hub-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM19 11a7 7 0 0 1-14 0M12 18v3"/></svg></span>
+        <b>Talk to the AI</b><span>Ask our demo assistant anything, out loud, right now. No sign-up.</span><em>Try it &rarr;</em>
+      </a>
     </div>
   </div>
 </section>
@@ -429,17 +569,17 @@
 <section class="book" id="book">
   <div class="wrap book-in">
     <div class="book-copy">
-      <p class="eyebrow on-dark rv">Get started</p>
+      <p class="eyebrow on-dark rv">Get your plan</p>
       <h2 class="rv">Ready to book more calls <span class="hl-c">this season?</span></h2>
-      <p class="sub on-dark rv">Fill this out and we&rsquo;ll set up a 30-minute strategy call. You&rsquo;ll see the talking website trained on your company.</p>
+      <p class="sub on-dark rv">Four quick questions, then pick a time on our calendar. You&rsquo;ll see the Talking Website trained on your company.</p>
       <ol class="next rv">
-        <li><b>Quick reply</b>We reach out within one business day to pick a time.</li>
-        <li><b>Discovery call</b>Your trucks, service area, season and goals.</li>
+        <li><b>Quick answers</b>Your trade, size and what&rsquo;s costing you jobs.</li>
+        <li><b>Pick a time</b>Our calendar opens right here with your details filled in.</li>
         <li><b>Your plan</b>The program that fits, with a written number.</li>
         <li><b>No pressure</b>If we can&rsquo;t move the needle, we&rsquo;ll say so.</li>
       </ol>
     </div>
-    <form class="form sf rv" id="bookForm" novalidate>
+    <form class="form sf rv tilt-off" id="bookForm" novalidate>
       <div class="sf-top">
         <button type="button" class="sf-back" id="sfBack" aria-label="Previous step" hidden>&larr;</button>
         <p class="sf-count" id="sfCount">Step 1 of 4</p>
@@ -498,11 +638,12 @@
         </div>
         <div class="field"><label for="fMsg">Anything else? <span class="opt">(optional)</span></label><textarea id="fMsg" name="message" rows="2" placeholder="Trucks, service area, busy season..."></textarea></div>
         <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button class="btn btn-primary btn-lg btn-block" id="bookBtn" type="submit">Book my strategy call</button>
+        <button class="btn btn-primary btn-lg btn-block" id="bookBtn" type="submit">Continue to the calendar <span class="arr">&rarr;</span></button>
         <p class="form-note">We reply within one business day. No spam, and we never share your details.</p>
       </fieldset>
       <div class="form-out" id="formOut" role="status" hidden></div>
     </form>
+
   </div>
 </section>
 
@@ -512,22 +653,76 @@
   <div class="wrap">
     <div class="ftr-big">
       <p class="ftr-move">Your move.</p>
-      <a class="btn btn-white btn-lg" href="#book">Book a strategy call <span class="arr">&rarr;</span></a>
+      <div class="ftr-btns">
+        <button class="btn btn-white btn-lg btn-mag" data-cal>Book a strategy call <span class="arr">&rarr;</span></button>
+        <button class="btn btn-ghost-w btn-lg" data-email>Email us</button>
+      </div>
     </div>
     <div class="ftr-in">
       <div class="ftr-brand">
         <span class="ftr-logo"><img src="logo-dark.png" alt="Intivist" width="110" height="40" loading="lazy"></span>
-        <p>The AI growth agency for HVAC and roofing companies across the United States.</p>
+        <p>The growth agency for HVAC and roofing companies across the United States.</p>
+        <a class="ftr-mail" href="mailto:info@intivist.com">info@intivist.com</a>
       </div>
-      <nav class="ftr-nav" aria-label="Programs"><p class="ftr-h">Programs</p><a href="#programs">Ignite</a><a href="#programs">Surge</a><a href="#programs">Dominate</a><a href="#programs">Command</a></nav>
-      <nav class="ftr-nav" aria-label="System"><p class="ftr-h">The system</p><a href="#system">Talking websites</a><a href="#system">AI agents</a><a href="#system">Automations</a><a href="#system">Ads &amp; social</a></nav>
-      <nav class="ftr-nav" aria-label="Company"><p class="ftr-h">Company</p><a href="#trades">Industries</a><a href="#process">How we work</a><a href="#faq">FAQ</a><a href="#book">Contact</a></nav>
+      <nav class="ftr-nav" aria-label="Programs"><p class="ftr-h">Programs</p><button data-prog="ignite">Ignite</button><button data-prog="surge">Surge</button><button data-prog="dominate">Dominate</button><button data-prog="command">Command</button></nav>
+      <nav class="ftr-nav" aria-label="The system"><p class="ftr-h">The system</p><a href="#talking">Talking Website</a><a href="#system">AI agents</a><a href="#system">Automations</a><a href="#system">Ads &amp; social</a></nav>
+      <nav class="ftr-nav" aria-label="Company"><p class="ftr-h">Company</p><a href="#trades">Industries</a><a href="#process">How we work</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav>
     </div>
-    <div class="ftr-base"><p>&copy; <span id="yr">2026</span> Intivist. All rights reserved.</p><p>Photos: Unsplash</p></div>
+    <div class="ftr-base"><p>&copy; <span id="yr">2026</span> Intivist. All rights reserved.</p><p>Photos: Unsplash &middot; Video: Mixkit</p></div>
   </div>
 </footer>
 
-<a class="mcta btn btn-primary" href="#book">Book a strategy call</a>
+<!-- floating contact dock -->
+<div class="dock" id="dock">
+  <div class="dock-menu" id="dockMenu" hidden>
+    <button data-cal><span class="dock-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4"/></svg></span>Book a call</button>
+    <button data-email><span class="dock-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg></span>Email us</button>
+    <a href="#demo"><span class="dock-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM19 11a7 7 0 0 1-14 0M12 18v3"/></svg></span>Talk to the AI</a>
+  </div>
+  <button class="dock-btn" id="dockBtn" aria-expanded="false" aria-controls="dockMenu"><span class="dock-pulse" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg><span class="dock-l">Talk to us</span></button>
+</div>
+
+<!-- mobile bottom bar -->
+<div class="mbar" id="mbar">
+  <button class="btn btn-line" data-email>Email us</button>
+  <button class="btn btn-primary" data-cal>Book a call</button>
+</div>
+
+<!-- Calendly modal -->
+<dialog class="modal cal-m" id="calModal" aria-label="Book a strategy call">
+  <div class="modal-in">
+    <div class="modal-h"><div><p class="eyebrow">Book a strategy call</p><p class="modal-t">Pick a time that works. 30 minutes.</p></div><button class="pd-x" data-mclose aria-label="Close">&times;</button></div>
+    <div class="cal-wrap"><div class="cal-load" aria-hidden="true"><span></span>Loading calendar&hellip;</div><iframe id="calFrame" title="Book a strategy call with Intivist" loading="lazy"></iframe></div>
+    <p class="modal-f">Trouble loading? <a id="calDirect" href="https://calendly.com/hassambilal299/30min" target="_blank" rel="noopener">Open the calendar in a new tab</a> or <button class="link-btn" data-email>email us instead</button>.</p>
+  </div>
+</dialog>
+
+<!-- Email modal -->
+<dialog class="modal mail-m" id="mailModal" aria-labelledby="mailTitle">
+  <form class="modal-in" id="mailForm" novalidate>
+    <div class="modal-h"><div><p class="eyebrow">Email us</p><p class="modal-t" id="mailTitle">Send a note to info@intivist.com</p></div><button type="button" class="pd-x" data-mclose aria-label="Close">&times;</button></div>
+    <p class="mail-sub">It goes straight to our inbox. We reply within one business day.</p>
+    <fieldset class="topics"><legend>What&rsquo;s it about?</legend>
+      <label><input type="radio" name="topic" value="Talking Website" checked><span>Talking Website</span></label>
+      <label><input type="radio" name="topic" value="Growth program"><span>Growth program</span></label>
+      <label><input type="radio" name="topic" value="Founding offer"><span>Founding offer</span></label>
+      <label><input type="radio" name="topic" value="Something else"><span>Something else</span></label>
+    </fieldset>
+    <div class="row2">
+      <div class="field"><label for="mName">Your name</label><input id="mName" name="name" type="text" autocomplete="name" required></div>
+      <div class="field"><label for="mEmail">Your email</label><input id="mEmail" name="email" type="email" autocomplete="email" inputmode="email" required></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="mCompany">Company <span class="opt">(optional)</span></label><input id="mCompany" name="company" type="text" autocomplete="organization"></div>
+      <div class="field"><label for="mPhone">Phone <span class="opt">(optional)</span></label><input id="mPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></div>
+    </div>
+    <div class="field"><label for="mMsg">Message</label><textarea id="mMsg" name="message" rows="4" required placeholder="Tell us about your shop and what you want fixed..."></textarea></div>
+    <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn btn-primary btn-lg btn-block" id="mailBtn" type="submit">Send email <span class="arr">&rarr;</span></button>
+    <div class="form-out" id="mailOut" role="status" hidden></div>
+    <p class="modal-f">Prefer your own inbox? <a href="mailto:info@intivist.com?subject=Question%20from%20intivist.com">Write to info@intivist.com</a></p>
+  </form>
+</dialog>
 
 <script src="js/site.js" defer></script>
 </body>
