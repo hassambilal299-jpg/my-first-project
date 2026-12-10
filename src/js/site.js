@@ -262,7 +262,7 @@
   /* after a successful submit: open Calendly inline, prefilled */
   function showCal(d) {
     var u = CAL + (CAL.indexOf("?") < 0 ? "?" : "&") + "embed_domain=" + encodeURIComponent(location.hostname || "intivist.com") +
-      "&embed_type=Inline&hide_gdpr_banner=1&primary_color=003ad3" +
+      "&embed_type=Inline&hide_gdpr_banner=1&background_color=ffffff&text_color=0a0c12&primary_color=003ad3" +
       "&name=" + encodeURIComponent(d.get("name") || "") + "&email=" + encodeURIComponent(d.get("email") || "") +
       "&a1=" + encodeURIComponent((d.get("company") || "") + " (" + (d.get("trade") || "") + ", " + (d.get("revenue") || "") + ")");
     var first = (d.get("name") || "").toString().split(" ")[0];
@@ -479,7 +479,7 @@
   var calM = $("#calModal"), calF = $("#calFrame");
   function openCal(plan) {
     var u = CAL_URL + (CAL_URL.indexOf("?") < 0 ? "?" : "&") + "embed_domain=" + encodeURIComponent(location.hostname || "intivist.com") +
-      "&embed_type=Inline&hide_gdpr_banner=1&primary_color=003ad3" + (plan ? "&a1=" + encodeURIComponent("Interested in: " + plan) : "");
+      "&embed_type=Inline&hide_gdpr_banner=1&background_color=ffffff&text_color=0a0c12&primary_color=003ad3" + (plan ? "&a1=" + encodeURIComponent("Interested in: " + plan) : "");
     if (calF.getAttribute("src") !== u) calF.setAttribute("src", u);
     closeDlg($("#mailModal"));
     openDlg(calM);
