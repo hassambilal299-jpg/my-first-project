@@ -1,4 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://intivist.com/</loc><lastmod>2026-12-06</lastmod><priority>1.0</priority></url>
+  <url><loc>https://intivist.com/</loc></url>
+  <url><loc>https://intivist.com/programs/</loc></url>
+  <url><loc>https://intivist.com/programs/full-board/</loc></url>
+  <url><loc>https://intivist.com/programs/fleet-builder/</loc></url>
+  <url><loc>https://intivist.com/programs/market-leader/</loc></url>
+  <url><loc>https://intivist.com/programs/territory-owner/</loc></url>
+  <url><loc>https://intivist.com/system/</loc></url>
+  <url><loc>https://intivist.com/system/website/</loc></url>
+  <url><loc>https://intivist.com/system/ai-receptionist/</loc></url>
+  <url><loc>https://intivist.com/system/ai-agents/</loc></url>
+  <url><loc>https://intivist.com/system/automations/</loc></url>
+  <url><loc>https://intivist.com/system/paid-ads/</loc></url>
+  <url><loc>https://intivist.com/system/social-media/</loc></url>
+  <url><loc>https://intivist.com/system/local-seo/</loc></url>
+  <url><loc>https://intivist.com/hvac/</loc></url>
+  <url><loc>https://intivist.com/roofing/</loc></url>
+  <url><loc>https://intivist.com/process/</loc></url>
+  <url><loc>https://intivist.com/faq/</loc></url>
+  <url><loc>https://intivist.com/contact/</loc></url>
+  <url><loc>https://intivist.com/book/</loc></url>
+  <url><loc>https://intivist.com/privacy/</loc></url>
 </urlset>
