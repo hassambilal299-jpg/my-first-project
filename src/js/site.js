@@ -3,59 +3,139 @@
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fine = window.matchMedia && matchMedia("(pointer: fine)").matches;
 
-  /* year */
-  var yr = $("#yr"); if (yr) yr.textContent = new Date().getFullYear();
+  $$("[data-yr]").forEach(function (e) { e.textContent = new Date().getFullYear(); });
 
-  /* header, progress bar, dock, mobile bar */
-  var hdr = $(".hdr"), hero = $(".hero"), book = $("#book"), prog = $("#progress"), dock = $("#dock"), mbar = $("#mbar");
-  var bookVisible = false, lastY = window.scrollY;
+  /* ---------- config: form key + calendar ---------- */
+  var CFG = { key: null, cal: null };
+  var cfgReady = fetch("/form.json", { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) {
+      if (j && j.key && j.key.charAt(0) !== "_") CFG.key = j.key;
+      if (j && /^https:\/\/calendly\.com\//.test(j.calendly || "")) CFG.cal = j.calendly;
+      return CFG;
+    }).catch(function () { return CFG; });
+
+  /* ---------- header, progress, mobile bar ---------- */
+  var hdr = $(".hdr"), prog = $("#progress"), mbar = $("#mbar"), hero = $(".hero"), ftr = $(".ftr");
   function onScroll() {
     var y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
     hdr.classList.toggle("scrolled", y > 8);
-    var navOpen = $("#nav") && $("#nav").classList.contains("open");
-    if (!navOpen) hdr.classList.toggle("hide", y > 500 && y > lastY + 2 && !reduced);
-    if (y < lastY - 2) hdr.classList.remove("hide");
-    lastY = y;
-    if (prog) prog.style.transform = "scaleX(" + (h > 0 ? y / h : 0) + ")";
-    var past = y > (hero ? hero.offsetHeight - 120 : 600);
-    if (dock) dock.classList.toggle("show", past);
-    if (mbar) mbar.classList.toggle("show", past && !bookVisible && !document.querySelector("dialog[open]"));
+    if (prog) prog.style.transform = "scaleX(" + (h > 0 ? Math.min(1, y / h) : 0) + ")";
+    if (mbar) {
+      var past = y > (hero ? hero.offsetHeight - 80 : 400);
+      var nearEnd = ftr && ftr.getBoundingClientRect().top < window.innerHeight;
+      mbar.classList.toggle("show", past && !nearEnd && !document.body.classList.contains("no-mbar"));
+    }
   }
   window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
-  /* mobile nav */
-  var burger = $("#burger"), nav = $("#nav");
-  function closeNav() { nav.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); burger.setAttribute("aria-label", "Open menu"); }
-  burger.addEventListener("click", function () {
-    var open = !nav.classList.contains("open");
-    nav.classList.toggle("open", open);
+  /* ---------- mobile nav ---------- */
+  var burger = $("#burger"), mnav = $("#mnav");
+  function setNav(open) {
+    mnav.classList.toggle("open", open);
     burger.setAttribute("aria-expanded", String(open));
     burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    document.documentElement.style.overflow = open ? "hidden" : "";
+  }
+  if (burger) {
+    burger.addEventListener("click", function () { setNav(!mnav.classList.contains("open")); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") setNav(false); });
+    $$("a", mnav).forEach(function (a) { a.addEventListener("click", function () { setNav(false); }); });
+  }
+  /* desktop dropdowns: close on Escape, keyboard friendly */
+  $$(".nav-i").forEach(function (li) {
+    li.addEventListener("keydown", function (e) { if (e.key === "Escape") { var a = $(".nav-a", li); a.blur(); } });
   });
-  $$("a", nav).forEach(function (a) { a.addEventListener("click", closeNav); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeNav(); });
 
-  /* reveal on scroll, staggered within each parent */
-  var rv = $$(".rv");
+  /* ---------- split headline ---------- */
+  $$(".split").forEach(function (h) {
+    if (reduced) { h.classList.add("in"); return; }
+    var walk = function (node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+            var w = document.createElement("span"); w.className = "w";
+            var i = document.createElement("span"); i.textContent = part; w.appendChild(i); frag.appendChild(w);
+          });
+          n.parentNode.replaceChild(frag, n);
+        } else if (n.nodeType === 1 && n.tagName !== "BR") walk(n);
+      });
+    };
+    walk(h);
+    $$(".w>span", h).forEach(function (s, k) { s.style.transitionDelay = (k * 0.05) + "s"; });
+    requestAnimationFrame(function () { setTimeout(function () { h.classList.add("in"); }, 120); });
+  });
+
+  /* ---------- reveal ---------- */
+  var rv = $$(".rv,.rv-l");
   if ("IntersectionObserver" in window && !reduced) {
     var groups = new Map();
     rv.forEach(function (el) {
       var p = el.parentElement, i = groups.get(p) || 0;
-      el.style.setProperty("--d", Math.min(i * 0.08, 0.4) + "s");
+      el.style.transitionDelay = Math.min(i * 0.07, 0.35) + "s";
       groups.set(p, i + 1);
     });
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.06 });
     rv.forEach(function (el) { io.observe(el); });
-  } else { rv.forEach(function (el) { el.classList.add("in"); }); }
+  } else rv.forEach(function (el) { el.classList.add("in"); });
 
-  if (book && "IntersectionObserver" in window) {
-    new IntersectionObserver(function (es) { bookVisible = es[0].isIntersecting; onScroll(); }, { threshold: 0.05 }).observe(book);
+  /* ---------- lazy videos: play in view ---------- */
+  var vids = $$("video[data-lazy]");
+  if ("IntersectionObserver" in window) {
+    var vio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) {
+          if (!v.src && v.dataset.src) { v.src = v.dataset.src; }
+          if (!reduced) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        } else if (!v.paused) v.pause();
+      });
+    }, { rootMargin: "200px 0px" });
+    vids.forEach(function (v) { vio.observe(v); });
   }
 
-  /* missed-call calculator */
+  /* ---------- pointer effects ---------- */
+  if (fine && !reduced) {
+    $$(".sc,.agent,.way").forEach(function (c) {
+      c.addEventListener("pointermove", function (e) {
+        var r = c.getBoundingClientRect();
+        c.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        c.style.setProperty("--my", (e.clientY - r.top) + "px");
+      });
+    });
+    $$(".tilt").forEach(function (c) {
+      c.addEventListener("pointermove", function (e) {
+        var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        c.style.transform = "perspective(900px) rotateY(" + (x * 6) + "deg) rotateX(" + (-y * 6) + "deg) translateY(-6px)";
+      });
+      c.addEventListener("pointerleave", function () { c.style.transform = ""; });
+    });
+    var iv = $(".ivis");
+    if (iv) {
+      var parts = $$("[data-depth]", iv);
+      iv.closest(".hero").addEventListener("pointermove", function (e) {
+        var x = e.clientX / window.innerWidth - .5, y = e.clientY / window.innerHeight - .5;
+        parts.forEach(function (p) { var d = +p.dataset.depth; p.style.translate = (x * d) + "px " + (y * d) + "px"; });
+      });
+    }
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".btn");
+    if (!b || reduced) return;
+    var r = b.getBoundingClientRect(), s = Math.max(r.width, r.height), d = document.createElement("span");
+    d.className = "ripple"; d.style.width = d.style.height = s + "px";
+    d.style.left = (e.clientX - r.left - s / 2) + "px"; d.style.top = (e.clientY - r.top - s / 2) + "px";
+    b.appendChild(d); setTimeout(function () { d.remove(); }, 650);
+  });
+
+  /* ---------- missed-call calculator ---------- */
   var rMiss = $("#rMiss"), rClose = $("#rClose"), rTicket = $("#rTicket");
   function money(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
   function fill(r) { r.style.setProperty("--p", ((r.value - r.min) / (r.max - r.min) * 100) + "%"); }
@@ -67,6 +147,23 @@
   }
   if (rMiss) { [rMiss, rClose, rTicket].forEach(function (r) { r.addEventListener("input", calc); }); calc(); }
 
+  /* ---------- shared form helpers ---------- */
+  function okEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+  function say(out, state, text) { out.hidden = false; out.setAttribute("data-state", state); out.textContent = text; }
+  function send(fields) {
+    return cfgReady.then(function () {
+      if (!CFG.key) throw new Error("nokey");
+      var p = new FormData();
+      p.append("access_key", CFG.key);
+      p.append("from_name", "Intivist website");
+      Object.keys(fields).forEach(function (k) { p.append(k, fields[k] == null ? "" : String(fields[k])); });
+      return fetch("https://api.web3forms.com/submit", { method: "POST", body: p }).then(function (r) { return r.json(); })
+        .then(function (j) { if (!j || !j.success) throw new Error("fail"); return j; });
+    });
+  }
+
+  /* ---------- AI receptionist demo ---------- */
+  if ($("#talkLog")) (function () {
   /* ---------- talking website demo ---------- */
   var log = $("#talkLog"), chipsEl = $("#chips"), form = $("#talkForm"), input = $("#talkText");
   var mic = $("#micBtn"), soundBtn = $("#soundBtn"), stateEl = $("#talkState");
@@ -242,440 +339,173 @@
     rec.onend = function () { listening = false; mic.classList.remove("on"); if (!busy) setState("Online now. Ask me anything"); };
     try { rec.start(); } catch (err) { /* already started */ }
   });
+  })();
 
-  /* ---------- booking form ---------- */
-  var bf = $("#bookForm"), out = $("#formOut"), btn = $("#bookBtn"), KEY = null, CAL = null;
-  $$("[data-plan]").forEach(function (a) {
-    a.addEventListener("click", function () { var s = $("#fPlan"); if (s) s.value = a.getAttribute("data-plan"); });
-  });
-  fetch("form.json", { cache: "no-store" })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) { if (j && j.key && j.key.charAt(0) !== "_") KEY = j.key; if (j && /^https:\/\/calendly\.com\//.test(j.calendly || "")) CAL = j.calendly; })
-    .catch(function () {});
-
-  function say(state, text) {
-    out.hidden = false; out.setAttribute("data-state", state); out.textContent = text;
-  }
-  function okEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
-
-
-  /* after a successful submit: open Calendly inline, prefilled */
-  function showCal(d) {
-    var u = CAL + (CAL.indexOf("?") < 0 ? "?" : "&") + "embed_domain=" + encodeURIComponent(location.hostname || "intivist.com") +
-      "&embed_type=Inline&hide_gdpr_banner=1&hide_landing_page_details=1&background_color=ffffff&text_color=0a0c12&primary_color=003ad3" +
-      "&name=" + encodeURIComponent(d.get("name") || "") + "&email=" + encodeURIComponent(d.get("email") || "") +
-      "&a1=" + encodeURIComponent((d.get("company") || "") + " (" + (d.get("trade") || "") + ", " + (d.get("revenue") || "") + ")");
-    var first = (d.get("name") || "").toString().split(" ")[0];
-    bf.innerHTML = '<div class="cal"><p class="cal-h">Got it, ' + first.replace(/[<>&"]/g, "") + '. Now pick a time.</p>' +
-      '<p class="cal-p">Your details are already filled in. Choose a slot for your 30-minute strategy call.</p>' +
-      '<iframe class="cal-embed" title="Book a strategy call" src="' + u + '" width="100%" frameborder="0" loading="lazy"></iframe></div>';
-    bf.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-  }
-
-  if (bf) bf.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var d = new FormData(bf), bad = [];
-    ["name", "company", "phone", "email"].forEach(function (n) {
-      var el = bf.elements[n], v = (d.get(n) || "").toString().trim();
-      var invalid = !v || (n === "email" && !okEmail(v)) || (n === "phone" && v.replace(/\D/g, "").length < 10);
-      el.classList.toggle("bad", invalid); if (invalid) bad.push(el);
-    });
-    if (bad.length) { say("err", "Please check the highlighted fields. We need a valid phone number and email to reach you."); bad[0].focus(); return; }
-    if (d.get("botcheck")) return;
-    if (!KEY) { say("err", "The form isn't connected right now. Please try again in a minute."); return; }
-
-    btn.disabled = true; btn.textContent = "Sending...";
-    var p = new FormData();
-    p.append("access_key", KEY);
-    p.append("subject", "Strategy call request: " + d.get("company") + " (" + d.get("trade") + ")");
-    p.append("from_name", "Intivist website");
-    ["name", "company", "phone", "email", "trade", "revenue", "plan", "message"].forEach(function (n) { p.append(n, (d.get(n) || "").toString()); });
-    p.append("problems", d.getAll("pain").join(", ") || "None picked");
-
-    fetch("https://api.web3forms.com/submit", { method: "POST", body: p })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        if (j && j.success) { if (CAL) showCal(d); else { bf.reset(); say("ok", "Thanks, " + d.get("name") + ". We'll reach out within one business day to set up your call."); } }
-        else say("err", "Something went wrong on our end. Please try again in a moment.");
-      })
-      .catch(function () { say("err", "Couldn't send. Check your connection and try again."); })
-      .then(function () { btn.disabled = false; btn.textContent = "Book my strategy call"; });
-  });
-
-  /* ---------- v2 motion ---------- */
-  /* word-by-word scroll reveal */
-  $$("[data-words]").forEach(function (el) {
-    function wrap(node) {
-      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
-        if (n.nodeType === 3) {
-          var f = document.createDocumentFragment();
-          n.textContent.split(/(\s+)/).forEach(function (t) {
-            if (!t) return;
-            if (/^\s+$/.test(t)) { f.appendChild(document.createTextNode(t)); return; }
-            var s = document.createElement("span"); s.className = "w"; s.textContent = t; f.appendChild(s);
-          });
-          n.parentNode.replaceChild(f, n);
-        } else if (n.nodeType === 1) wrap(n);
-      });
-    }
-    wrap(el);
-    var ws = $$(".w", el);
-    if (reduced) { ws.forEach(function (w) { w.classList.add("on"); }); return; }
-    function upd() {
-      var r = el.getBoundingClientRect(), vh = window.innerHeight;
-      var p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.35)));
-      var n = Math.round(p * ws.length);
-      ws.forEach(function (w, i) { w.classList.toggle("on", i < n); });
-    }
-    window.addEventListener("scroll", upd, { passive: true }); upd();
-  });
-
-  /* count-up */
-  var cio = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
-    es.forEach(function (e) {
-      if (!e.isIntersecting) return; cio.unobserve(e.target);
-      var el = e.target, to = +el.getAttribute("data-count"), t0 = null;
-      if (reduced) { el.textContent = to; return; }
-      requestAnimationFrame(function step(t) {
-        if (!t0) t0 = t; var p = Math.min(1, (t - t0) / 1200);
-        el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
-        if (p < 1) requestAnimationFrame(step);
-      });
-    });
-  }, { threshold: 0.6 }) : null;
-  $$("[data-count]").forEach(function (el) { if (cio) cio.observe(el); else el.textContent = el.getAttribute("data-count"); });
-
-  /* without / with toggle */
-  var tg = $(".toggle"), stage = $(".vs-stage");
-  if (tg && stage) {
-    var auto = null;
-    function setVs(v) {
-      stage.setAttribute("data-state", v); tg.classList.toggle("is-with", v === "with");
-      $$("button", tg).forEach(function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-vs") === v)); });
-    }
-    $$("button", tg).forEach(function (b) { b.addEventListener("click", function () { clearInterval(auto); setVs(b.getAttribute("data-vs")); }); });
-    if (!reduced && "IntersectionObserver" in window) {
-      var vio = new IntersectionObserver(function (es) {
-        if (es[0].isIntersecting) { vio.disconnect(); setTimeout(function () { if (auto !== false) setVs("with"); }, 2600); }
-      }, { threshold: 0.6 });
-      vio.observe(stage);
-    }
-  }
-
-  /* pinned horizontal system cards (desktop) */
-  var sys = $("#system"), pin = $(".sys-pin"), track = $("#sysTrack");
-  if (sys && track) {
-    var dist = 0, on = false;
-    function layout() {
-      on = !reduced && window.innerWidth > 900 && window.innerHeight >= 700;
-      sys.classList.toggle("pinned", on);
-      track.style.transform = "";
-      if (!on) { sys.style.height = ""; return; }
-      dist = Math.max(0, track.scrollWidth - window.innerWidth);
-      sys.style.height = (pin.offsetHeight + dist) + "px";
-      move();
-    }
-    function move() {
-      if (!on) return;
-      var p = Math.min(1, Math.max(0, -sys.getBoundingClientRect().top / (dist || 1)));
-      track.style.transform = "translate3d(" + (-p * dist) + "px,0,0)";
-    }
-    window.addEventListener("scroll", move, { passive: true });
-    window.addEventListener("resize", layout);
-    window.addEventListener("load", layout); layout();
-    if ("IntersectionObserver" in window) {
-      var sio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) e.target.classList.add("in-view"); }); }, { threshold: 0.4 });
-      $$(".sys-card", track).forEach(function (c) { sio.observe(c); });
-    } else $$(".sys-card", track).forEach(function (c) { c.classList.add("in-view"); });
-  }
-
-  /* program details */
-  var PROGS = {
-    ignite: { band: "Under $1M revenue", name: "Ignite",
-      lead: "For shops that are busy but leaking. You're paying for calls you never answer. Ignite plugs the leak first: every call, chat and web lead answered and booked, day or night.",
-      cols: [["Channels", ["Talking website", "Google Business Profile", "Missed-call text-back"]],
-             ["Deliverables", ["New high-converting website", "AI voice & chat agent trained on your price book", "Review request after every job", "Online booking to your calendar"]],
-             ["Optimizations", ["Monthly strategy call", "Booked-call reporting", "Agent script tuning"]]],
-      steps: ["Day 1: kickoff, price book, service area and rules", "Days 2–14: site built, agent trained, your CSRs test-call it", "Day 14: live, with weekly check-ins for the first month"] },
-    surge: { band: "$1M–$3M revenue", name: "Surge",
-      lead: "For shops with traction that want a full board every month, not just in July and January. Surge adds paid demand and turns your customer list into repeat revenue.",
-      cols: [["Channels", ["Google Ads", "Local Services Ads", "Email & SMS to past customers"]],
-             ["Deliverables", ["Everything in Ignite", "Membership renewal campaigns", "Shoulder-season tune-up pushes", "Service & city landing pages"]],
-             ["Optimizations", ["Call tracking by source", "Cost per booked call", "Seasonal budget planning"]]],
-      steps: ["Day 1: kickoff plus ad account and CRM access", "Days 2–14: site, agent, campaigns and tracking built", "Day 14: live, with weekly check-ins and the first budget review at day 30"] },
-    dominate: { band: "$3M–$10M revenue", name: "Dominate",
-      lead: "For operators going after the replacement and storm work in their market. Dominate puts you everywhere homeowners look and follows up on every estimate your comfort advisors leave on the table.",
-      cols: [["Channels", ["Google, LSA, Meta & YouTube", "Social: 4+ platforms", "Retargeting"]],
-             ["Deliverables", ["Everything in Surge", "Short-form video from your jobs", "AI follow-up on unsold estimates", "Storm-response campaigns (roofing)"]],
-             ["Optimizations", ["Close-rate tracking", "Revenue by source", "Competitive positioning"]]],
-      steps: ["Day 1: deep-dive kickoff and content plan", "Days 2–14: full system built, first video shoot scheduled", "Day 14: live, with weekly check-ins and a 30-day results review"] },
-    command: { band: "$10M+ revenue", name: "Command",
-      lead: "For multi-location shops that want a growth department without the payroll. Command adds the AI voice agent to your main phone line, recruiting for techs and installers, and a dedicated strategist.",
-      cols: [["Channels", ["Every channel in Dominate", "AI voice agent on your main line", "Recruiting ads"]],
-             ["Deliverables", ["Everything in Dominate", "Overflow & after-hours call handling", "Multi-location sites & pages", "Tech & installer hiring funnels"]],
-             ["Optimizations", ["Dedicated strategist", "Leadership reporting", "Quarterly growth planning"]]],
-      exclusive: "Command exclusive: AI voice agent on your main phone line",
-      steps: ["Day 1: leadership kickoff across locations", "Days 2–14: system, phone agent and hiring funnels built", "Day 14: phased go-live, location by location"] }
-  };
-  var dlg = $("#progDialog");
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  $$("[data-prog]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var p = PROGS[b.getAttribute("data-prog")]; if (!p || !dlg) return;
-      $("#pdBand").textContent = p.band; $("#pdTitle").textContent = p.name + " Growth Program";
-      $("#pdLead").innerHTML = esc(p.lead) + (p.exclusive ? '<br><span class="pd-x-ex">' + esc(p.exclusive) + "</span>" : "");
-      $("#pdCols").innerHTML = p.cols.map(function (c) { return '<div class="pd-col"><p class="pd-h">' + esc(c[0]) + "</p><ul>" + c[1].map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>"; }).join("");
-      $("#pdSteps").innerHTML = p.steps.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("");
-      $("#pdCta").setAttribute("data-plan", p.name);
-      if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
-    });
-  });
-  if (dlg) {
-    $$("[data-close]", dlg).forEach(function (x) { x.addEventListener("click", function () {
-      var pl = x.getAttribute("data-plan"); if (pl) { var s = $("#fPlan"); if (s) s.value = pl; }
-      dlg.close ? dlg.close() : dlg.removeAttribute("open");
-    }); });
-    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
-  }
-
-  /* ---------- step form ---------- */
-  if (bf && $(".sf-step", bf)) {
+  /* ---------- step form + calendar (book page) ---------- */
+  var bf = $("#bookForm");
+  if (bf) {
     var steps = $$(".sf-step", bf), cur = 0, back = $("#sfBack"), bar = $("#sfBar"), cnt = $("#sfCount");
+    var stage = $("#calStage"), frameUrl = "", calFrame = null;
+    var qs = new URLSearchParams(location.search), plan = qs.get("plan");
+    var PLANS = { "full-board": "Full Board", "fleet-builder": "Fleet Builder", "market-leader": "Market Leader", "territory-owner": "Territory Owner", "founding": "Founding partner offer" };
+    if (plan && PLANS[plan]) {
+      $("#fPlan").value = PLANS[plan];
+      var pc = $("#planChip"); if (pc) { pc.hidden = false; $("b", pc).textContent = PLANS[plan]; }
+    }
+    function stepValid(i) {
+      var s = steps[i];
+      if ($$("input[type=radio]", s).length) {
+        var name = $("input[type=radio]", s).name;
+        if (!bf.querySelector("input[name='" + name + "']:checked")) { flash(s, "Pick one to continue."); return false; }
+      }
+      if (s.dataset.need === "pain") {
+        var any = $$("input[name=pain]:checked", s).length;
+        var oth = $("#painOther"), ot = $("#painOtherText");
+        if (!any) { flash(s, "Pick at least one, or choose Other and tell us."); return false; }
+        if (oth.checked && !ot.value.trim()) { ot.classList.add("bad"); ot.focus(); flash(s, "Tell us a little about the problem."); return false; }
+      }
+      return true;
+    }
+    function flash(s, t) {
+      var o = $(".sf-err", s); if (!o) { o = document.createElement("p"); o.className = "form-out sf-err"; o.setAttribute("role", "alert"); s.appendChild(o); }
+      o.setAttribute("data-state", "err"); o.textContent = t; o.hidden = false;
+    }
     function go(i) {
       cur = Math.max(0, Math.min(steps.length - 1, i));
-      steps.forEach(function (s, k) { s.classList.toggle("is-on", k === cur); s.classList.toggle("is-done", k < cur); });
+      steps.forEach(function (s, k) { s.classList.toggle("on", k === cur); var e = $(".sf-err", s); if (e) e.hidden = true; });
       bar.style.width = ((cur + 1) / steps.length * 100) + "%";
       cnt.textContent = "Step " + (cur + 1) + " of " + steps.length;
       back.hidden = cur === 0;
-      if (cur === steps.length - 1) {
-        var d = new FormData(bf), pains = d.getAll("pain").length;
-        $("#sfSum").textContent = [d.get("trade"), d.get("revenue"), pains ? pains + (pains > 1 ? " problems" : " problem") + " to fix" : ""].filter(Boolean).join(" · ") + ". Last step, then pick a time.";
-      }
-      var f = $("input:not([type=hidden]):not(.hp), button", steps[cur]);
-      if (f && cur > 0) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) {} }, 350);
+      var f = $("input:not([type=hidden]):not(.hp)", steps[cur]);
+      if (f && cur > 0 && fine) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) {} }, 300);
     }
-    $$('input[type="radio"]', bf).forEach(function (r) {
-      r.addEventListener("change", function () { var at = cur; setTimeout(function () { if (cur === at) go(cur + 1); }, 260); });
+    $$("input[type=radio]", bf).forEach(function (r) {
+      r.addEventListener("change", function () { var at = cur; setTimeout(function () { if (cur === at) go(cur + 1); }, 240); });
     });
-    $$("[data-next]", bf).forEach(function (b) { b.addEventListener("click", function () { go(cur + 1); }); });
+    $$("[data-next]", bf).forEach(function (b) { b.addEventListener("click", function () { if (stepValid(cur)) go(cur + 1); }); });
     back.addEventListener("click", function () { go(cur - 1); });
+    var oth = $("#painOther"), otWrap = $("#painOtherWrap");
+    oth.addEventListener("change", function () { otWrap.hidden = !oth.checked; if (oth.checked) $("#painOtherText").focus(); });
+    $("#painOtherText").addEventListener("input", function () { this.classList.remove("bad"); });
     go(0);
-  }
 
-  /* ================= v3 ================= */
-  var CAL_URL = "https://calendly.com/hassambilal299/30min";
-  fetch("form.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) { if (j && /^https:\/\/calendly\.com\//.test(j.calendly || "")) { CAL_URL = j.calendly; var dl = $("#calDirect"); if (dl) dl.href = CAL_URL; } }).catch(function () {});
+    function details() {
+      var d = new FormData(bf);
+      var pains = d.getAll("pain").filter(function (p) { return p !== "Other"; });
+      var other = (d.get("pain_other") || "").toString().trim();
+      if (other) pains.push("Other: " + other);
+      return { d: d, pains: pains };
+    }
+    function buildUrl(d) {
+      if (!CFG.cal) return "";
+      return CFG.cal + (CFG.cal.indexOf("?") < 0 ? "?" : "&") +
+        "embed_domain=" + encodeURIComponent(location.hostname || "intivist.com") +
+        "&embed_type=Inline&hide_gdpr_banner=1&hide_landing_page_details=1&background_color=ffffff&text_color=0a0c12&primary_color=003ad3" +
+        "&name=" + encodeURIComponent((d.get("name") || "").toString().trim()) +
+        "&email=" + encodeURIComponent((d.get("email") || "").toString().trim()) +
+        "&a1=" + encodeURIComponent([(d.get("company") || "").toString().trim(), d.get("trade"), d.get("revenue")].filter(Boolean).join(" · "));
+    }
+    /* load the calendar in the background while they type, so it's ready the moment they submit */
+    var pre;
+    function preload() {
+      clearTimeout(pre);
+      pre = setTimeout(function () {
+        cfgReady.then(function () {
+          var d = new FormData(bf);
+          if (!(d.get("name") || "").toString().trim() || !okEmail((d.get("email") || "").toString().trim())) return;
+          var u = buildUrl(d); if (!u || u === frameUrl) return;
+          frameUrl = u;
+          if (!calFrame) {
+            calFrame = document.createElement("iframe");
+            calFrame.title = "Pick a time for your strategy call";
+            $("#calFrameWrap").appendChild(calFrame);
+          }
+          calFrame.src = u;
+          calFrame.addEventListener("load", function () { var sk = $(".cal-sk", stage); if (sk) sk.remove(); }, { once: true });
+        });
+      }, 700);
+    }
+    ["name", "email", "company"].forEach(function (n) { bf.elements[n].addEventListener("input", preload); });
 
-  function openDlg(d) { if (!d) return; if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute("open", ""); onScroll(); }
-  function closeDlg(d) { if (!d) return; if (d.close) d.close(); else d.removeAttribute("open"); onScroll(); }
-  $$(".modal").forEach(function (m) {
-    m.addEventListener("click", function (e) { if (e.target === m) closeDlg(m); });
-    $$("[data-mclose]", m).forEach(function (x) { x.addEventListener("click", function () { closeDlg(m); }); });
-    m.addEventListener("close", onScroll);
-  });
-
-  /* Book a call: Calendly in a modal */
-  var calM = $("#calModal"), calF = $("#calFrame");
-  function openCal(plan) {
-    var u = CAL_URL + (CAL_URL.indexOf("?") < 0 ? "?" : "&") + "embed_domain=" + encodeURIComponent(location.hostname || "intivist.com") +
-      "&embed_type=Inline&hide_gdpr_banner=1&hide_landing_page_details=1&background_color=ffffff&text_color=0a0c12&primary_color=003ad3" + (plan ? "&a1=" + encodeURIComponent("Interested in: " + plan) : "");
-    if (calF.getAttribute("src") !== u) calF.setAttribute("src", u);
-    closeDlg($("#mailModal"));
-    openDlg(calM);
-  }
-  $$("[data-cal]").forEach(function (b) {
-    b.addEventListener("click", function (e) {
+    var out = $("#formOut"), btn = $("#bookBtn");
+    bf.addEventListener("submit", function (e) {
       e.preventDefault();
-      var plan = b.getAttribute("data-plan") || (b.id === "pdCta" ? ($("#pdTitle").textContent || "").replace(" Growth Program", "") : "");
-      closeDock(); closeNav && closeNav();
-      openCal(plan);
+      if (cur !== steps.length - 1) { if (stepValid(cur)) go(cur + 1); return; }
+      var x = details(), d = x.d, bad = [];
+      ["name", "company", "phone", "email"].forEach(function (n) {
+        var el = bf.elements[n], v = (d.get(n) || "").toString().trim();
+        var invalid = !v || (n === "email" && !okEmail(v)) || (n === "phone" && v.replace(/\D/g, "").length < 10);
+        el.classList.toggle("bad", invalid); if (invalid) bad.push(el);
+      });
+      if (bad.length) { say(out, "err", "Please check the highlighted fields. We need a working phone number and email."); bad[0].focus(); return; }
+      if (d.get("botcheck")) return;
+      btn.disabled = true; btn.firstChild.textContent = "Sending ";
+      send({
+        subject: "New strategy call request: " + d.get("company") + " (" + d.get("trade") + ", " + d.get("revenue") + ")",
+        name: d.get("name"), company: d.get("company"), phone: d.get("phone"), email: d.get("email"), replyto: d.get("email"),
+        website: d.get("website"), trade: d.get("trade"), revenue: d.get("revenue"), program_interest: d.get("plan"),
+        problems: x.pains.join("; ") || "None picked", notes: d.get("message"), page: location.pathname + location.search
+      }).then(function () {
+        out.hidden = true;
+        $("#sfWrap").hidden = true;
+        var first = (d.get("name") || "").toString().trim().split(/\s+/)[0].replace(/[<>&"]/g, "");
+        $("#calHi").textContent = "Thanks, " + first + ". Now pick a time.";
+        if (!CFG.cal) { $("#calHi").textContent = "Thanks, " + first + ". We have your details."; $("#calSub").textContent = "We'll call you within one business day to set up your strategy call."; stage.classList.add("live"); stage.querySelector(".cal-wrap").hidden = true; return; }
+        var u = buildUrl(d);
+        if (!calFrame) { frameUrl = ""; } 
+        if (u !== frameUrl) {
+          if (!calFrame) { calFrame = document.createElement("iframe"); calFrame.title = "Pick a time for your strategy call"; $("#calFrameWrap").appendChild(calFrame); }
+          calFrame.addEventListener("load", function () { var sk = $(".cal-sk", stage); if (sk) sk.remove(); }, { once: true });
+          calFrame.src = u; frameUrl = u;
+        }
+        stage.classList.add("live");
+        document.body.classList.add("no-mbar");
+        stage.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      }).catch(function (err) {
+        say(out, "err", err && err.message === "nokey" ? "The form isn't connected right now. Please email info@intivist.com and we'll set up your call." : "Something went wrong sending your details. Please try again in a moment.");
+      }).then(function () { btn.disabled = false; btn.firstChild.textContent = "Pick a time "; });
     });
-  });
-
-  /* Email us: auto-send modal (Web3Forms -> our inbox) */
-  var mailM = $("#mailModal"), mf = $("#mailForm"), mOut = $("#mailOut"), mBtn = $("#mailBtn");
-  function openMail(topic) {
-    if (topic) { var r = $('input[name="topic"][value="' + topic + '"]', mf); if (r) r.checked = true; }
-    mOut.hidden = true; closeDlg(calM); openDlg(mailM);
-    setTimeout(function () { var n = $("#mName"); if (n && !n.value) try { n.focus(); } catch (e) {} }, 80);
+    /* Calendly tells the page when a meeting is booked */
+    window.addEventListener("message", function (e) {
+      if (!/calendly\.com$/.test((e.origin || "").replace(/^https?:\/\//, "").split(":")[0])) return;
+      if (e.data && e.data.event === "calendly.event_scheduled") {
+        $("#calDone").hidden = false;
+        $("#calDone").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+      }
+    });
   }
-  $$("[data-email]").forEach(function (b) {
-    b.addEventListener("click", function (e) { e.preventDefault(); closeDock(); closeNav && closeNav(); openMail(b.getAttribute("data-topic")); });
-  });
-  function msay(state, html) { mOut.hidden = false; mOut.setAttribute("data-state", state); mOut.innerHTML = html; }
+
+  /* ---------- message form (contact page) ---------- */
+  var mf = $("#msgForm");
   if (mf) mf.addEventListener("submit", function (e) {
     e.preventDefault();
-    var d = new FormData(mf), bad = [];
-    [["name", function (v) { return v.length > 1; }], ["email", okEmail], ["message", function (v) { return v.length > 3; }]].forEach(function (f) {
-      var el = mf.elements[f[0]], v = (d.get(f[0]) || "").toString().trim(), ok = f[1](v);
-      el.classList.toggle("bad", !ok); if (!ok) bad.push(el);
+    var d = new FormData(mf), out = $("#msgOut"), b = $("button[type=submit]", mf), bad = [];
+    ["name", "email", "message"].forEach(function (n) {
+      var el = mf.elements[n], v = (d.get(n) || "").toString().trim();
+      var invalid = !v || (n === "email" && !okEmail(v));
+      el.classList.toggle("bad", invalid); if (invalid) bad.push(el);
     });
-    if (bad.length) { msay("err", "Please add your name, a valid email and a short message."); bad[0].focus(); return; }
+    if (bad.length) { say(out, "err", "Please add your name, a valid email and a short message."); bad[0].focus(); return; }
     if (d.get("botcheck")) return;
-    if (!KEY) { msay("err", 'The form is offline right now. Please email <a href="mailto:info@intivist.com">info@intivist.com</a> directly.'); return; }
-    mBtn.disabled = true; mBtn.textContent = "Sending...";
-    var p = new FormData();
-    p.append("access_key", KEY);
-    p.append("subject", "New email from intivist.com: " + d.get("topic") + " (" + d.get("name") + ")");
-    p.append("from_name", "Intivist website");
-    p.append("replyto", d.get("email"));
-    ["topic", "name", "email", "company", "phone", "message"].forEach(function (n) { p.append(n, (d.get(n) || "").toString()); });
-    fetch("https://api.web3forms.com/submit", { method: "POST", body: p })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        if (j && j.success) { mf.reset(); msay("ok", "Sent. It&rsquo;s in our inbox now, and we&rsquo;ll reply to " + esc(d.get("email")) + " within one business day."); }
-        else msay("err", 'Something went wrong. Please email <a href="mailto:info@intivist.com">info@intivist.com</a> directly.');
-      })
-      .catch(function () { msay("err", 'Couldn&rsquo;t send. Check your connection, or email <a href="mailto:info@intivist.com">info@intivist.com</a>.'); })
-      .then(function () { mBtn.disabled = false; mBtn.innerHTML = 'Send email <span class="arr">&rarr;</span>'; });
+    b.disabled = true;
+    send({ subject: "Website message from " + d.get("name") + (d.get("company") ? " (" + d.get("company") + ")" : ""), name: d.get("name"), email: d.get("email"), replyto: d.get("email"), company: d.get("company"), phone: d.get("phone"), message: d.get("message"), page: location.pathname })
+      .then(function () { mf.reset(); say(out, "ok", "Sent. We'll reply within one business day. Want to move faster? Book a call any time."); })
+      .catch(function () { say(out, "err", "Couldn't send right now. Please email info@intivist.com directly."); })
+      .then(function () { b.disabled = false; });
   });
 
-  /* floating dock */
-  var dockBtn = $("#dockBtn"), dockMenu = $("#dockMenu");
-  function closeDock() { if (!dockMenu) return; dockMenu.hidden = true; dockBtn.setAttribute("aria-expanded", "false"); }
-  if (dockBtn) {
-    dockBtn.addEventListener("click", function (e) { e.stopPropagation(); var o = dockMenu.hidden; dockMenu.hidden = !o; dockBtn.setAttribute("aria-expanded", String(o)); });
-    document.addEventListener("click", function (e) { if (!$("#dock").contains(e.target)) closeDock(); });
-    $$("a", dockMenu).forEach(function (a) { a.addEventListener("click", closeDock); });
-  }
-
-  /* announcement bar */
-  var tb = $("#topbar");
-  try { if (sessionStorage.getItem("tbx")) tb.classList.add("gone"); } catch (e) {}
-  if ($("#topbarX")) $("#topbarX").addEventListener("click", function () { tb.classList.add("gone"); try { sessionStorage.setItem("tbx", 1); } catch (e) {} });
-
-
-  /* split headline */
-  $$(".split").forEach(function (h) {
-    var i = 0;
-    (function wrapW(node) {
-      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
-        if (n.nodeType === 3) {
-          var f = document.createDocumentFragment();
-          n.textContent.split(/(\s+)/).forEach(function (t) {
-            if (!t) return;
-            if (/^\s+$/.test(t)) { f.appendChild(document.createTextNode(" ")); return; }
-            var o = document.createElement("span"); o.className = "sw";
-            var s = document.createElement("span"); s.textContent = t; s.style.setProperty("--i", i++);
-            o.appendChild(s); f.appendChild(o);
-          });
-          n.parentNode.replaceChild(f, n);
-        } else if (n.nodeType === 1) wrapW(n);
-      });
-    })(h);
-    requestAnimationFrame(function () { requestAnimationFrame(function () { h.classList.add("go"); }); });
-  });
-
-  var fine = window.matchMedia && matchMedia("(hover:hover) and (pointer:fine)").matches;
-
-  /* tilt + spotlight cards */
-  if (fine && !reduced) $$(".tilt").forEach(function (c) {
-    var lift = c.classList.contains("pop") && window.innerWidth > 1100 ? -16 : -6;
-    c.addEventListener("mousemove", function (e) {
-      var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      c.style.setProperty("--mx", (x * 100) + "%"); c.style.setProperty("--my", (y * 100) + "%");
-      c.style.transition = "transform .15s ease-out, box-shadow .3s, border-color .3s, background .3s";
-      c.style.transform = "perspective(900px) rotateX(" + ((0.5 - y) * 6).toFixed(2) + "deg) rotateY(" + ((x - 0.5) * 8).toFixed(2) + "deg) translateY(" + lift + "px)";
+  /* ---------- newsletter ---------- */
+  $$(".nl-f").forEach(function (f) {
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var em = f.elements.email, v = em.value.trim(), out = f.parentNode.querySelector(".form-out"), b = $("button", f);
+      if (!okEmail(v)) { em.classList.add("bad"); say(out, "err", "Please enter a valid email."); em.focus(); return; }
+      if (f.elements.botcheck && f.elements.botcheck.value) return;
+      em.classList.remove("bad"); b.disabled = true;
+      send({ subject: "Newsletter signup: " + v, email: v, replyto: v, list: "The Full Board Brief", page: location.pathname })
+        .then(function () { f.reset(); say(out, "ok", "You're on the list. First issue lands at the start of next month."); })
+        .catch(function () { say(out, "err", "Couldn't sign you up right now. Please try again later."); })
+        .then(function () { b.disabled = false; });
     });
-    c.addEventListener("mouseleave", function () { c.style.transition = "transform .6s var(--ease), box-shadow .3s, border-color .3s, background .3s"; c.style.transform = ""; });
   });
-
-  /* magnetic buttons */
-  if (fine && !reduced) $$(".btn-mag").forEach(function (b) {
-    b.addEventListener("mousemove", function (e) {
-      var r = b.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
-      b.style.transform = "translate(" + (x * 0.18).toFixed(1) + "px," + (y * 0.3).toFixed(1) + "px)";
-    });
-    b.addEventListener("mouseleave", function () { b.style.transform = ""; });
-  });
-
-  /* click ripple on every button */
-  document.addEventListener("click", function (e) {
-    var b = e.target.closest && e.target.closest(".btn"); if (!b || reduced) return;
-    var r = b.getBoundingClientRect(), s = Math.max(r.width, r.height), rip = document.createElement("span");
-    rip.className = "rip"; rip.style.width = rip.style.height = s + "px";
-    rip.style.left = (e.clientX - r.left - s / 2) + "px"; rip.style.top = (e.clientY - r.top - s / 2) + "px";
-    b.appendChild(rip); setTimeout(function () { rip.remove(); }, 650);
-  });
-
-  /* hero mouse parallax */
-  var hv = $("#heroVis");
-  if (hv && fine && !reduced) {
-    hero.addEventListener("mousemove", function (e) {
-      var x = e.clientX / window.innerWidth - 0.5, y = e.clientY / window.innerHeight - 0.5;
-      $$("[data-depth]", hv).forEach(function (el) { var d = +el.getAttribute("data-depth"); el.style.translate = (-x * d).toFixed(1) + "px " + (-y * d).toFixed(1) + "px"; });
-    });
-  }
-
-  /* spotlight on dark sections */
-  if (fine && !reduced) $$(".spot-dark").forEach(function (s) {
-    s.addEventListener("mousemove", function (e) { var r = s.getBoundingClientRect(); s.style.setProperty("--sx", (e.clientX - r.left) + "px"); s.style.setProperty("--sy", (e.clientY - r.top) + "px"); s.style.setProperty("--so", 1); });
-    s.addEventListener("mouseleave", function () { s.style.setProperty("--so", 0); });
-  });
-
-  /* lazy videos: play in view, pause out of view */
-  var vids = $$("video[data-src]");
-  if ("IntersectionObserver" in window) {
-    var vio2 = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        var v = e.target;
-        if (e.isIntersecting) {
-          if (!v.getAttribute("src")) { v.src = v.getAttribute("data-src"); }
-          if (!reduced) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
-        } else if (!v.paused) v.pause();
-      });
-    }, { rootMargin: "200px 0px", threshold: 0.15 });
-    vids.forEach(function (v) { vio2.observe(v); });
-  }
-
-  /* cinematic frame grows to full width; big marquee moves with scroll */
-  var cf = $("#cineFrame"), bm = $("#bigmq"), bmX = 0, bmLast = window.scrollY;
-  function cine() {
-    if (cf && !reduced) {
-      var r = cf.getBoundingClientRect(), vh = window.innerHeight;
-      var p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.9)));
-      cf.style.setProperty("--cs", (0.88 + 0.12 * p).toFixed(4));
-      cf.style.setProperty("--cr", (32 - 20 * p).toFixed(1) + "px");
-    }
-  }
-  window.addEventListener("scroll", cine, { passive: true }); cine();
-  if (bm && !reduced) {
-    var half = 0, bmVis = false;
-    function measure() { half = bm.scrollWidth / 2; }
-    measure(); window.addEventListener("resize", measure); window.addEventListener("load", measure);
-    new IntersectionObserver(function (es) { bmVis = es[0].isIntersecting; }).observe(bm);
-    (function loop() {
-      var y = window.scrollY, dy = y - bmLast; bmLast = y;
-      if (bmVis && half) { bmX = (bmX + 0.6 + Math.abs(dy) * 0.5) % half; bm.style.transform = "translate3d(" + (-bmX) + "px,0,0)"; }
-      requestAnimationFrame(loop);
-    })();
-  }
-
-  /* terminal call log types in */
-  var tl = $("#termLog");
-  if (tl) {
-    var lis = $$("li", tl);
-    if (reduced || !("IntersectionObserver" in window)) lis.forEach(function (l) { l.classList.add("on"); });
-    else new IntersectionObserver(function (es, ob) {
-      if (!es[0].isIntersecting) return; ob.disconnect();
-      lis.forEach(function (l, i) { setTimeout(function () { l.classList.add("on"); }, 300 + i * 650); });
-    }, { threshold: 0.4 }).observe(tl);
-  }
-
-  /* stacking cards shrink as the next one covers them */
-  var sts = $$(".st");
-  if (sts.length && !reduced) {
-    function stack() {
-      sts.forEach(function (s, i) {
-        var n = sts[i + 1]; if (!n) return;
-        var a = s.getBoundingClientRect(), b = n.getBoundingClientRect();
-        var p = Math.min(1, Math.max(0, 1 - (b.top - a.top) / a.height));
-        s.style.transform = "scale(" + (1 - p * 0.05).toFixed(4) + ")";
-        s.style.filter = p > 0.02 ? "brightness(" + (1 - p * 0.12).toFixed(3) + ")" : "";
-      });
-    }
-    window.addEventListener("scroll", stack, { passive: true }); stack();
-  }
-
 })();
