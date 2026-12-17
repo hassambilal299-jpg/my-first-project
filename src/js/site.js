@@ -509,3 +509,12 @@
     });
   });
 })();
+
+/* education video slots: click to play with sound and controls */
+document.querySelectorAll("[data-edu]").forEach(function (w) {
+  var v = w.querySelector("video"), b = w.querySelector(".edu-play");
+  if (!v || !b) return;
+  b.addEventListener("click", function () { v.controls = true; v.play(); });
+  v.addEventListener("play", function () { w.classList.add("playing"); });
+  v.addEventListener("ended", function () { w.classList.remove("playing"); });
+});
