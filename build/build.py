@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Builds the Intivist static site into ../src. Run: python3 build/build.py"""
-import json, os, html
+import json, os, html, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from extra import EXTRA
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
 SITE = "https://intivist.com"
@@ -258,6 +260,20 @@ def footer():
 
 def page(path, title, desc, body, active=None, schema=None, preload=None):
     canon = SITE + path
+    xb_ = how_faq_block(path)
+    if xb_:
+        j_ = body.rfind('<section class="sec" style="padding-top:0"><div class="wrap"><div class="cta-band')
+        body = body[:j_] + xb_ + body[j_:] if j_ >= 0 else body + xb_
+    eb_ = edu_block(path)
+    if eb_:
+        if path == "/book/":
+            body = body + eb_
+        elif path == "/":
+            i_ = body.find('<section class="sec" id="more">')
+            body = body[:i_] + eb_ + body[i_:]
+        else:
+            i_ = body.find('</section>') + len('</section>')
+            body = body[:i_] + eb_ + pain_block(path) + body[i_:]
     extra = ""
     if schema:
         extra = '<script type="application/ld+json">%s</script>\n' % json.dumps(schema, separators=(",", ":"))
@@ -440,6 +456,59 @@ def tools_strip():
     t = "".join("<span>%s</span>" % E(x) for x in TOOLS)
     return '<div class="strip"><div class="wrap strip-in"><p class="strip-h">Works alongside the tools you already run</p><div class="mq"><div class="mq-t">%s%s</div></div></div></div>' % (t, t.replace("<span>", '<span aria-hidden="true">'))
 
+
+# ---------------------------------------------------------------- education videos (owner records these himself)
+# Drop a file at src/vid/edu/<key>.mp4 (and optional <key>.jpg poster) and rebuild: the slot switches from placeholder to the real video.
+EDU = {
+ "/": ("home", "Watch first", 'Why HVAC &amp; roofing owners <span class="acc">switch to one partner.</span>', "A short walk-through of how we work, what we build and run for you, and how you'll know it's paying off.", ["Where most shops lose calls and leads", "What one team replaces", "What your first 30 days look like"]),
+ "/programs/": ("programs", "Watch: choosing a program", 'Which program <span class="acc">fits your stage?</span>', "How the four programs differ, and how to tell which one matches where your company is today.", ["What changes at each revenue stage", "What's included in every program", "Why we don't sell single services"]),
+ "/system/": ("system", "Watch: the system", 'How the growth system <span class="acc">works together.</span>', "How a homeowner goes from finding you on Google to a booked, paid job, and what we run at every step.", ["Found: website, Google, ads, social", "Answered and booked: AI receptionist", "Followed up: agents and automations"]),
+ "/hvac/": ("hvac", "Watch: for HVAC owners", 'How we grow <span class="acc">HVAC companies.</span>', "What we do differently for HVAC: emergency calls, replacements, maintenance plans and the slow season.", ["Answering no-heat and no-cool calls first", "Closing more replacement quotes", "Growing maintenance plans"]),
+ "/roofing/": ("roofing", "Watch: for roofing owners", 'How we grow <span class="acc">roofing companies.</span>', "What we do differently for roofing: storm surges, inspections, retail re-roofs and estimate follow-up.", ["Handling the surge after a storm", "Booking inspections around the clock", "Following up until the contract is signed"]),
+ "/process/": ("process", "Watch: what happens next", 'What working with us <span class="acc">looks like.</span>', "From the strategy call to your first monthly report, step by step.", ["The strategy call and written plan", "Kickoff and launch", "Monthly reporting and improvements"]),
+ "/faq/": ("faq", "Watch: common questions", 'The questions owners <span class="acc">ask us most.</span>', "Straight answers on pricing, contracts, the AI receptionist and getting started.", ["Why we don't publish prices", "How the AI handles emergencies", "What we need from you"]),
+ "/book/": ("book", "Before your call", 'What to expect <span class="acc">on the call.</span>', "A quick look at what we'll cover in 30 minutes and what you'll get afterwards.", ["What we'll look at together", "What we'll ask you", "What you get after the call"]),
+}
+for _p in PROGRAMS:
+    EDU["/programs/%s/" % _p["slug"]] = ("program-" + _p["slug"], "Watch: " + _p["name"], 'Inside the <span class="acc">%s program.</span>' % E(_p["name"]), "Who %s is for, what we build and run, and what the first 90 days look like." % _p["name"], ["Who it's built for", "What's included", "How we measure success"])
+for _s in SYSTEM:
+    EDU["/system/%s/" % _s["slug"]] = ("system-" + _s["slug"], "Watch: " + _s["name"], '%s, <span class="acc">explained.</span>' % E(_s["name"]), "What it is, how it works for HVAC and roofing companies, and how it fits the rest of the system.", ["What it does for you", "How we set it up", "What you'll see each month"])
+
+PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>'
+
+def extra_blocks(path):
+    x = EXTRA.get(path)
+    if not x: return ""
+    o = ""
+    return o
+
+def pain_block(path):
+    x = EXTRA.get(path)
+    if not x: return ""
+    return '<section class="sec"><div class="wrap"><div class="sec-h"><p class="eyebrow rv">The problem</p><h2 class="h-l rv">Sound <span class="acc">familiar?</span></h2></div><div class="pain">%s</div></div></section>' % "".join('<article class="pain-c rv"><span class="x">&times;</span><h3>%s</h3><p>%s</p></article>' % (E(a), E(b)) for a, b in x["pain"])
+
+def how_faq_block(path):
+    x = EXTRA.get(path)
+    if not x: return ""
+    o = '<section class="sec tint"><div class="wrap"><div class="sec-h"><p class="eyebrow rv">How it works</p><h2 class="h-l rv">Three steps. <span class="acc">One team.</span></h2></div><div class="how">%s</div></div></section>' % "".join('<article class="how-c rv"><h3>%s</h3><p>%s</p></article>' % (E(a), E(b)) for a, b in x["how"])
+    o += '<section class="sec"><div class="wrap-n"><div class="sec-h c"><p class="eyebrow rv">Questions</p><h2 class="h-l rv">Straight answers.</h2></div><div class="faq">%s</div></div></section>' % faq_items(x["faq"], True)
+    return o
+
+def edu_block(path):
+    if path not in EDU: return ""
+    key, eb, h, lead, pts = EDU[path]
+    mp4 = os.path.join(ROOT, "vid", "edu", key + ".mp4")
+    if os.path.exists(mp4):
+        poster = ' poster="/vid/edu/%s.jpg"' % key if os.path.exists(os.path.join(ROOT, "vid", "edu", key + ".jpg")) else ""
+        media = '<div class="edu-v" data-edu><video preload="metadata" playsinline%s src="/vid/edu/%s.mp4"></video><button class="edu-play" type="button" aria-label="Play video">%s</button></div>' % (poster, key, PLAY)
+    else:
+        media = '<div class="edu-v edu-ph" aria-hidden="true"><span class="edu-play">%s</span><span class="edu-tag">Video coming soon</span><img src="/logo-dark.png" alt="" class="edu-logo" width="411" height="150" loading="lazy"></div>' % PLAY
+    return '''<section class="sec edu"><div class="wrap edu-in">
+  <div><p class="eyebrow rv">%s</p><h2 class="h-l rv">%s</h2><p class="lead rv" style="margin-top:16px">%s</p>
+  <ul class="edu-pts rv">%s</ul></div>
+  <div class="rv">%s</div>
+</div></section>''' % (eb, h, E(lead), "".join("<li>%s</li>" % E(x) for x in pts), media)
+
 # ---------------------------------------------------------------- pages
 built = []
 
@@ -529,8 +598,8 @@ home += '''
       <p class="lead rv">Homeowners don't search for "home services." They search "AC not cooling" on a July evening and "roof leaking after storm" the morning after hail. Everything we build is set up for those moments.</p>
     </div>
     <div class="trades">
-      <a class="trade rv" href="/hvac/"><video muted loop playsinline preload="none" poster="/vid/hvac-reel.webp" data-lazy data-src="/vid/hvac-reel.mp4" aria-hidden="true"></video><span class="band">HVAC</span><h3>For HVAC companies</h3><p>No-heat and no-cool calls answered first, more replacements closed and maintenance plans that renew.</p><div class="tags"><span>Service &amp; repair</span><span>Replacements</span><span>Maintenance plans</span><span>Commercial</span></div><span class="tlink">Learn more</span></a>
-      <a class="trade rv" href="/roofing/"><video muted loop playsinline preload="none" poster="/vid/roofing-reel.webp" data-lazy data-src="/vid/roofing-reel.mp4" aria-hidden="true"></video><span class="band">Roofing</span><h3>For roofing companies</h3><p>Ready before the storm hits, first to book inspections after it, and every estimate followed up until it's signed.</p><div class="tags"><span>Storm &amp; insurance</span><span>Retail re-roofs</span><span>Repairs</span><span>Commercial</span></div><span class="tlink">Learn more</span></a>
+      <a class="trade rv" href="/hvac/"><video muted loop playsinline preload="none" poster="/vid/rooftop-hvac.webp" data-lazy data-src="/vid/rooftop-hvac.mp4" aria-hidden="true"></video><span class="band">HVAC</span><h3>For HVAC companies</h3><p>No-heat and no-cool calls answered first, more replacements closed and maintenance plans that renew.</p><div class="tags"><span>Service &amp; repair</span><span>Replacements</span><span>Maintenance plans</span><span>Commercial</span></div><span class="tlink">Learn more</span></a>
+      <a class="trade rv" href="/roofing/"><video muted loop playsinline preload="none" poster="/vid/storm-cell.webp" data-lazy data-src="/vid/storm-cell.mp4" aria-hidden="true"></video><span class="band">Roofing</span><h3>For roofing companies</h3><p>Ready before the storm hits, first to book inspections after it, and every estimate followed up until it's signed.</p><div class="tags"><span>Storm &amp; insurance</span><span>Retail re-roofs</span><span>Repairs</span><span>Commercial</span></div><span class="tlink">Learn more</span></a>
     </div>
   </div>
 </section>
@@ -670,7 +739,7 @@ def reel_block(slug, eb, h, p, chips):
 
 def trade_page(path, name, h1, lead, vid, secs, title, desc, reel=None):
     b = sub_hero([(name, None)], name + " companies", h1, lead, vid, ("#" + secs[0][0], "Learn more"), (name, "Built for your seasons"))
-    if reel: b += reel_block(*reel)
+    if reel: pass
     for i, (aid, eb, h, p, items, media) in enumerate(secs):
         cls = " tint" if i % 2 else ""
         med = '<div class="media rv"><video muted loop playsinline preload="none" poster="/vid/%s.webp" data-lazy data-src="/vid/%s.mp4" aria-hidden="true"></video></div>' % (media, media) if media else '<div class="box dk rv"><p class="k">What we build</p><ul>%s</ul></div>' % "".join("<li>%s</li>" % E(x) for x in items)
