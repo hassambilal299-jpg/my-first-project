@@ -529,8 +529,8 @@ home += '''
       <p class="lead rv">Homeowners don't search for "home services." They search "AC not cooling" on a July evening and "roof leaking after storm" the morning after hail. Everything we build is set up for those moments.</p>
     </div>
     <div class="trades">
-      <a class="trade rv" href="/hvac/"><video muted loop playsinline preload="none" poster="/vid/rooftop-hvac.webp" data-lazy data-src="/vid/rooftop-hvac.mp4" aria-hidden="true"></video><span class="band">HVAC</span><h3>For HVAC companies</h3><p>No-heat and no-cool calls answered first, more replacements closed and maintenance plans that renew.</p><div class="tags"><span>Service &amp; repair</span><span>Replacements</span><span>Maintenance plans</span><span>Commercial</span></div><span class="tlink">Learn more</span></a>
-      <a class="trade rv" href="/roofing/"><video muted loop playsinline preload="none" poster="/vid/storm-cell.webp" data-lazy data-src="/vid/storm-cell.mp4" aria-hidden="true"></video><span class="band">Roofing</span><h3>For roofing companies</h3><p>Ready before the storm hits, first to book inspections after it, and every estimate followed up until it's signed.</p><div class="tags"><span>Storm &amp; insurance</span><span>Retail re-roofs</span><span>Repairs</span><span>Commercial</span></div><span class="tlink">Learn more</span></a>
+      <a class="trade rv" href="/hvac/"><video muted loop playsinline preload="none" poster="/vid/hvac-reel.webp" data-lazy data-src="/vid/hvac-reel.mp4" aria-hidden="true"></video><span class="band">HVAC</span><h3>For HVAC companies</h3><p>No-heat and no-cool calls answered first, more replacements closed and maintenance plans that renew.</p><div class="tags"><span>Service &amp; repair</span><span>Replacements</span><span>Maintenance plans</span><span>Commercial</span></div><span class="tlink">Learn more</span></a>
+      <a class="trade rv" href="/roofing/"><video muted loop playsinline preload="none" poster="/vid/roofing-reel.webp" data-lazy data-src="/vid/roofing-reel.mp4" aria-hidden="true"></video><span class="band">Roofing</span><h3>For roofing companies</h3><p>Ready before the storm hits, first to book inspections after it, and every estimate followed up until it's signed.</p><div class="tags"><span>Storm &amp; insurance</span><span>Retail re-roofs</span><span>Repairs</span><span>Commercial</span></div><span class="tlink">Learn more</span></a>
     </div>
   </div>
 </section>
@@ -661,8 +661,16 @@ for s in SYSTEM:
     built.append(page("/system/%s/" % s["slug"], "%s for HVAC & Roofing Companies | Intivist" % s["name"], s["short"], body, "/system/"))
 
 # HVAC
-def trade_page(path, name, h1, lead, vid, secs, title, desc):
+def reel_block(slug, eb, h, p, chips):
+    return '''<section class="sec reel-sec"><div class="wrap">
+  <div class="sec-h c"><p class="eyebrow rv">%s</p><h2 class="h-l rv">%s</h2><p class="lead rv">%s</p></div>
+  <div class="reel rv"><video muted loop playsinline preload="none" poster="/vid/%s-reel.webp" data-lazy data-src="/vid/%s-reel.mp4" aria-hidden="true"></video>
+    <div class="reel-chips">%s</div></div>
+</div></section>''' % (eb, h, E(p), slug, slug, "".join("<span>%s</span>" % c for c in chips))
+
+def trade_page(path, name, h1, lead, vid, secs, title, desc, reel=None):
     b = sub_hero([(name, None)], name + " companies", h1, lead, vid, ("#" + secs[0][0], "Learn more"), (name, "Built for your seasons"))
+    if reel: b += reel_block(*reel)
     for i, (aid, eb, h, p, items, media) in enumerate(secs):
         cls = " tint" if i % 2 else ""
         med = '<div class="media rv"><video muted loop playsinline preload="none" poster="/vid/%s.webp" data-lazy data-src="/vid/%s.mp4" aria-hidden="true"></video></div>' % (media, media) if media else '<div class="box dk rv"><p class="k">What we build</p><ul>%s</ul></div>' % "".join("<li>%s</li>" % E(x) for x in items)
@@ -682,7 +690,8 @@ built.append(trade_page("/hvac/", "HVAC", 'Growth for <span class="acc">HVAC com
      ["Plan sign-up offers after every service call", "Spring and fall tune-up booking campaigns", "Automatic renewal reminders", "Reactivation campaigns to past customers before slow season"], "plans"),
     ("commercial", "Commercial HVAC", 'Win and keep <span class="acc">service agreements.</span>', "Commercial work runs on relationships and response time. We build the website pages, search presence and follow-up that put you in front of property managers and facility teams, and make sure every request gets a fast, professional answer.",
      ["Commercial service and agreement pages", "Search campaigns for commercial service", "Fast response routing for commercial requests", "Proposal follow-up agent"], None)],
-    "HVAC Marketing, AI Receptionist & Ads | Intivist", "Growth for HVAC companies: AI receptionist for no-heat and no-cool calls, replacement estimate follow-up, maintenance plans, ads, SEO and websites."))
+    "HVAC Marketing, AI Receptionist & Ads | Intivist", "Growth for HVAC companies: AI receptionist for no-heat and no-cool calls, replacement estimate follow-up, maintenance plans, ads, SEO and websites.",
+    ("hvac", "Built for HVAC", 'From the rooftop unit <span class="acc">to the booked call.</span>', "Your techs keep homes and buildings comfortable all year. We make sure the calls, the quotes and the plan renewals keep coming in just as steadily.", ["No-heat &amp; no-cool calls", "Replacements", "Maintenance plans", "Commercial service"])))
 
 built.append(trade_page("/roofing/", "Roofing", 'Growth for <span class="acc">roofing companies</span>',
     "Be ready before the storm, first to book inspections after it, and follow up on every estimate until it's signed.", "storm-cell.mp4", [
@@ -694,7 +703,8 @@ built.append(trade_page("/roofing/", "Roofing", 'Growth for <span class="acc">ro
      ["Speed-to-lead for repair requests", "Inspection reminders and follow-up", "Reactivation of past repair customers", "Google Business Profile and Maps for repair searches"], "drill"),
     ("commercial", "Commercial roofing", 'Stay in front of <span class="acc">property managers.</span>', "Commercial roofing is won with credibility and fast responses. We build the pages, search presence and follow-up that keep you in front of property managers and building owners.",
      ["Commercial roofing pages and project galleries", "Search campaigns for commercial roofing", "Proposal follow-up agent", "Maintenance program campaigns"], None)],
-    "Roofing Marketing, Storm Response & AI Receptionist | Intivist", "Growth for roofing companies: storm response, inspection booking, estimate follow-up, ads, SEO and websites, with an AI receptionist that handles surge calls."))
+    "Roofing Marketing, Storm Response & AI Receptionist | Intivist", "Growth for roofing companies: storm response, inspection booking, estimate follow-up, ads, SEO and websites, with an AI receptionist that handles surge calls.",
+    ("roofing", "Built for roofing", 'From the storm <span class="acc">to the signed contract.</span>', "When weather hits, demand jumps overnight. We make sure you're the roofer who answers first, books the inspection and follows up until the job is signed.", ["Storm response", "Inspections", "Retail re-roofs", "Commercial roofing"])))
 
 # PROCESS
 body = sub_hero([("Process", None)], "How we work", 'From first call <span class="acc">to a full board.</span>',
