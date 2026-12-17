@@ -191,6 +191,9 @@ FAQ = [
  ]),
 ]
 
+OFFER = {'full-board': ('Every call and lead answered, day or night, in 14 days.', ['Missed-call audit of your last 30 days', 'AI receptionist setup and training', 'Google Business Profile cleanup']), 'fleet-builder': ('A steady flow of booked jobs, including the slow months.', ["Everything in Full Board's bonuses", 'Estimate follow-up agent setup', 'Past-customer reactivation campaign in month one']), 'market-leader': ('Be the first name homeowners find, call and book in your area.', ["Everything in Fleet Builder's bonuses", 'Seasonal and storm surge playbooks', 'Quarterly photo and video content day']), 'territory-owner': ('Every location answering, booking and growing the same proven way.', ["Everything in Market Leader's bonuses", 'Rebrand for acquired companies', 'Custom AI agent builds'])}
+GUAR = {'full-board': ('Answer guarantee', "If a call our AI receptionist is set up to answer goes unanswered, that month's fee is on us."), 'fleet-builder': ('Booked-jobs guarantee', 'We agree a booked-jobs target on the call. Miss it in 90 days and we keep working for free until we hit it.'), 'market-leader': ('Booked-jobs guarantee', 'We agree a booked-jobs target on the call. Miss it in 90 days and we keep working for free until we hit it.'), 'territory-owner': ('Booked-jobs guarantee', 'We agree targets for each location. Miss them in 90 days and we keep working for free until we hit them.')}
+
 # ---------------------------------------------------------------- nav
 NAV = [
  ("Programs", "/programs/", [(p["name"], "/programs/%s/" % p["slug"], p["band"]) for p in PROGRAMS] + [("Compare all programs", "/programs/", None)]),
@@ -361,11 +364,24 @@ def sub_hero(crumbs, eyebrow, h1, lead, media, learn=None, badge=None, ticks=Non
 def prog_cards(compact=False):
     out = []
     for p in PROGRAMS:
+        promise, bonus = OFFER[p["slug"]]
+        gt, gd = GUAR[p["slug"]]
         pop = " pop" if p.get("pop") else ""
         flag = '<span class="flag">Most popular</span>' if p.get("pop") else ""
-        out.append('''<article class="prog tilt rv%s">%s<span class="band">%s</span><h3>%s</h3><p class="out">%s</p><ul>%s</ul><a class="tlink" href="/programs/%s/">Learn more</a></article>''' % (
-            pop, flag, E(p["band"]), E(p["name"]), E(p["out"]), "".join("<li>%s</li>" % E(b) for b in p["bullets"]), p["slug"]))
+        out.append('<article class="prog tilt rv%s">%s<span class="band">%s</span><h3>%s</h3><p class="out">%s</p>'
+                   '<p class="pk">You get</p><ul>%s</ul>'
+                   '<p class="pk">Free bonuses</p><ul class="bon">%s</ul>'
+                   '<div class="guar"><b>%s</b><span>%s</span></div>'
+                   '<div class="prog-cta"><a class="btn%s btn-block" href="/book/?plan=%s">Claim this offer</a><a class="tlink" href="/programs/%s/">Learn more</a></div></article>' % (
+            pop, flag, E(p["band"]), E(p["name"]), E(promise),
+            "".join("<li>%s</li>" % E(x) for x in p["bullets"][:4]),
+            "".join("<li>%s</li>" % E(x) for x in bonus),
+            E(gt), E(gd), " btn-cyan" if p.get("pop") else "", p["slug"], p["slug"]))
     return '<div class="progs">%s</div>' % "".join(out)
+
+def risk_strip():
+    items = [("Live in 14 days", "Or your first month is free."), ("Month to month", "No long-term contract after setup."), ("You own everything", "Domain, website, ad accounts and data."), ("No cut of ad spend", "Our fee never grows with your budget.")]
+    return '<div class="risk rv">%s</div>' % "".join('<div><b>%s</b><span>%s</span></div>' % (E(a), E(b)) for a, b in items)
 
 def sys_cards():
     out = []
@@ -513,15 +529,15 @@ def edu_block(path):
 built = []
 
 # HOME
-home = '''<section class="hero">
+home = """<section class="hero">
   <div class="wrap hero-in">
     <div>
       <p class="pill rv"><span class="dot"></span>Founding partner spot open for one HVAC company</p>
-      <p class="eyebrow rv">HVAC &amp; roofing growth agency</p>
-      <h1 class="h-xl split">The growth partner for <span class="acc">HVAC &amp; roofing companies</span></h1>
-      <p class="lead rv">Website, AI receptionist, AI agents, automations, paid ads and social media, <b>built and run by one team</b>. One partner instead of five vendors, and one plan to keep your board full in every season.</p>
-      <div class="cta-row rv"><a class="btn btn-cyan btn-lg" href="/book/">Book a call <span class="arr">&rarr;</span></a><a class="btn btn-line btn-lg" href="/system/">Learn more</a></div>
-      <ul class="ticks rv"><li>Only HVAC &amp; roofing</li><li>Month to month after setup</li><li>No cut of your ad spend</li></ul>
+      <p class="eyebrow rv">For HVAC &amp; roofing companies</p>
+      <h1 class="h-xl split">Book more jobs. <span class="acc">Without hiring more office staff.</span></h1>
+      <p class="lead rv">We build and run everything that brings customers in, and everything that happens after they reach out: website, AI receptionist, follow-up, ads and social media. <b>One team. One report. More jobs on the board.</b></p>
+      <div class="cta-row rv"><a class="btn btn-cyan btn-lg" href="/book/">Book a call <span class="arr">&rarr;</span></a><a class="btn btn-line btn-lg" href="/programs/">Learn more</a></div>
+      <ul class="ticks rv"><li>Live in 14 days</li><li>Month to month</li><li>You own everything</li></ul>
     </div>
     <div class="ivis rv" aria-hidden="true">
       <div class="iv-v" data-depth="10"><video autoplay muted loop playsinline poster="/vid/install.webp" src="/vid/install.mp4"></video></div>
@@ -532,96 +548,50 @@ home = '''<section class="hero">
     </div>
   </div>
 </section>
-''' + tools_strip() + '''
+""" + tools_strip() + """
 <section class="sec" id="more">
   <div class="wrap">
     <div class="sec-h c">
-      <p class="eyebrow rv">Why one partner</p>
-      <h2 class="h-l rv">Five vendors. Five invoices. <span class="acc">Nobody owns the result.</span></h2>
-      <p class="lead rv">Most HVAC and roofing companies pay a web company, an ad agency, an answering service, a social media freelancer and a software consultant. None of them talk to each other, and the jobs fall through the gaps between them.</p>
+      <p class="eyebrow rv">What you get</p>
+      <h2 class="h-l rv">Three outcomes. <span class="acc">One team accountable.</span></h2>
+      <p class="lead rv">You don't need more vendors. You need every call answered, every lead followed up and a full board in every season. That's what we're measured on.</p>
     </div>
-    <div class="gap">
-      <div class="gap-col gap-old rv-l">
-        <h3>How it usually works</h3><p>Separate vendors, separate goals.</p>
-        <ul class="vend">
-          <li><span class="ic">%(web)s</span>Website company<small>Built it, then gone</small></li>
-          <li><span class="ic">%(ads)s</span>Ad agency<small>Reports clicks, not jobs</small></li>
-          <li><span class="ic">%(phone)s</span>Answering service<small>Takes messages</small></li>
-          <li><span class="ic">%(social)s</span>Social media freelancer<small>Posts stock photos</small></li>
-          <li><span class="ic">%(auto)s</span>CRM consultant<small>Half set up</small></li>
-        </ul>
-      </div>
-      <div class="gap-col gap-new rv">
-        <h3>How it works with Intivist</h3><p>One team, one plan, one number to watch: booked jobs.</p>
-        <ul class="one">
-          <li><div><b>Everything customers see</b><span>Website, Google and Maps, ads and social media, all saying the same thing.</span></div></li>
-          <li><div><b>Everything after they reach out</b><span>Answering, follow-up, booking, reminders and reviews, handled the same way every time.</span></div></li>
-          <li><div><b>One team accountable</b><span>The people who run your ads also make sure the leads get answered and booked.</span></div></li>
-          <li><div><b>Less to manage, less wasted spend</b><span>One partner to call, one report to read, and no paying twice for work that overlaps.</span></div></li>
-        </ul>
-      </div>
+    <div class="outs">
+      <article class="out-c rv"><span class="ic">%(phone)s</span><h3>Every call answered</h3><p>Day, night, weekends and storm surges. Your AI receptionist picks up, books the job and gets your on-call tech for emergencies.</p><a class="tlink" href="/system/ai-receptionist/">Learn more</a></article>
+      <article class="out-c rv"><span class="ic">%(agent)s</span><h3>Every lead followed up</h3><p>Forms, missed calls, open estimates and past customers, followed up in seconds and kept warm until they book.</p><a class="tlink" href="/system/ai-agents/">Learn more</a></article>
+      <article class="out-c rv"><span class="ic">%(cal)s</span><h3>Every season full</h3><p>Website, Google, ads and social bring in the right jobs, and maintenance and reactivation campaigns fill the slow months.</p><a class="tlink" href="/system/">Learn more</a></article>
     </div>
   </div>
 </section>
 
-<section class="sec tint">
+<section class="sec tint" id="offers">
   <div class="wrap">
     <div class="sec-h">
-      <p class="eyebrow rv">Growth programs</p>
-      <h2 class="h-l rv">A program for every <span class="acc">stage of your company.</span></h2>
-      <p class="lead rv">Programs are built around where you are and where you're headed, not a menu of services. Each one includes everything at the level before it.</p>
+      <p class="eyebrow rv">The offers</p>
+      <h2 class="h-l rv">Offers built to be <span class="acc">an easy yes.</span></h2>
+      <p class="lead rv">Pick the stage you're at. Each offer comes with a clear outcome, free bonuses and a guarantee, so the risk is on us, not you.</p>
     </div>
     %(progs)s
-    <p class="note rv"><b>Programs are complete systems, not single services.</b> Pricing is shared after a strategy call, in writing.</p>
+    %(risk)s
   </div>
 </section>
-
-<section class="sec">
-  <div class="wrap">
-    <div class="sec-h">
-      <p class="eyebrow rv">The growth system</p>
-      <h2 class="h-l rv">Everything customers see. <span class="acc">Everything that happens after.</span></h2>
-      <p class="lead rv">Your website, Google, ads and social bring the customer in. Your AI receptionist, agents and automations make sure they're answered, followed up and booked. We build and run all of it.</p>
-    </div>
-    %(sys)s
-  </div>
-</section>
-''' % dict(ICON, progs=prog_cards(), sys=sys_cards())
+""" % dict(ICON, progs=prog_cards(), risk=risk_strip())
 home += demo_block()
-home += calc_block()
-home += '''
+home += """
 <section class="sec">
   <div class="wrap">
-    <div class="sec-h c">
-      <p class="eyebrow rv">Two trades. Nothing else.</p>
-      <h2 class="h-l rv">Built around how <span class="acc">your customers actually call.</span></h2>
-      <p class="lead rv">Homeowners don't search for "home services." They search "AC not cooling" on a July evening and "roof leaking after storm" the morning after hail. Everything we build is set up for those moments.</p>
-    </div>
-    <div class="trades">
-      <a class="trade rv" href="/hvac/"><video muted loop playsinline preload="none" poster="/vid/rooftop-hvac.webp" data-lazy data-src="/vid/rooftop-hvac.mp4" aria-hidden="true"></video><span class="band">HVAC</span><h3>For HVAC companies</h3><p>No-heat and no-cool calls answered first, more replacements closed and maintenance plans that renew.</p><div class="tags"><span>Service &amp; repair</span><span>Replacements</span><span>Maintenance plans</span><span>Commercial</span></div><span class="tlink">Learn more</span></a>
-      <a class="trade rv" href="/roofing/"><video muted loop playsinline preload="none" poster="/vid/storm-cell.webp" data-lazy data-src="/vid/storm-cell.mp4" aria-hidden="true"></video><span class="band">Roofing</span><h3>For roofing companies</h3><p>Ready before the storm hits, first to book inspections after it, and every estimate followed up until it's signed.</p><div class="tags"><span>Storm &amp; insurance</span><span>Retail re-roofs</span><span>Repairs</span><span>Commercial</span></div><span class="tlink">Learn more</span></a>
-    </div>
-  </div>
-</section>
-
-<section class="sec tint">
-  <div class="wrap">
-    <div class="sec-h">
-      <p class="eyebrow rv">How we work</p>
-      <h2 class="h-l rv">From first call <span class="acc">to a full board.</span></h2>
-    </div>
-    <div class="steps">
-      <article class="step rv"><span class="k">Day 1</span><h3>Strategy call</h3><p>30 minutes on how you get jobs today, where they slip and what your next stage needs.</p></article>
-      <article class="step rv"><span class="k">Week 1</span><h3>Plan and kickoff</h3><p>A written plan, then a kickoff with you and your office lead to capture how your business runs.</p></article>
-      <article class="step rv"><span class="k">Weeks 2 to 3</span><h3>Build and test</h3><p>Receptionist, follow-up and booking go live first. Your team test-calls everything before launch.</p></article>
-      <article class="step rv"><span class="k">Every month</span><h3>Run and improve</h3><p>Website, ads, SEO and social roll out, and every channel is tuned to booked jobs.</p></article>
+    <div class="sec-h c"><p class="eyebrow rv">How it works</p><h2 class="h-l rv">Three steps <span class="acc">to a full board.</span></h2></div>
+    <div class="how">
+      <article class="how-c rv"><h3>Book a 30-minute call</h3><p>We look at where calls and leads slip today and agree the outcome we're working toward.</p></article>
+      <article class="how-c rv"><h3>Live in 14 days</h3><p>Answering, follow-up and booking go live first. Your team tests everything before launch.</p></article>
+      <article class="how-c rv"><h3>Grow every month</h3><p>Website, ads, SEO and social roll out, and you get one clear report on booked jobs.</p></article>
     </div>
     <div class="cta-row rv" style="margin-top:32px;justify-content:center"><a class="btn btn-lg" href="/book/">Book a call <span class="arr">&rarr;</span></a><a class="btn btn-line btn-lg" href="/process/">Learn more</a></div>
   </div>
 </section>
-'''
+"""
 home += founding_block()
-home += '''
+home += """
 <section class="sec">
   <div class="wrap-n">
     <div class="sec-h c"><p class="eyebrow rv">FAQ</p><h2 class="h-l rv">Straight answers.</h2></div>
@@ -629,7 +599,7 @@ home += '''
     <div class="cta-row rv" style="margin-top:28px;justify-content:center"><a class="btn btn-line btn-lg" href="/faq/">See all questions</a></div>
   </div>
 </section>
-''' % faq_items([FAQ[0][2][1], FAQ[1][2][0], FAQ[1][2][2], FAQ[2][2][0], FAQ[3][2][1]], True)
+""" % faq_items([FAQ[0][2][1], FAQ[1][2][0], FAQ[1][2][2], FAQ[2][2][0]], True)
 home += cta_band()
 built.append(page("/", "Intivist | Growth Partner for HVAC & Roofing Companies",
     "Intivist builds and runs the whole online presence for HVAC and roofing companies: website, AI receptionist, AI agents, automations, paid ads and social media. One team, one plan.",
@@ -659,6 +629,8 @@ for i, p in enumerate(PROGRAMS):
     nxt = PROGRAMS[i + 1] if i + 1 < len(PROGRAMS) else None
     body = sub_hero([("Programs", "/programs/"), (p["name"], None)], p["band"], '%s <span class="acc">program</span>' % E(p["name"]), E(p["out"]) + " " + E(p["who"].split(". ")[0]) + ".",
         p["img"] + (".mp4" if p["img"] == "crew" else ""), ("#included", "Learn more"), ("Program", p["name"] + " &middot; " + E(p["band"])))
+    _pr, _bo = OFFER[p["slug"]]; _gt, _gd = GUAR[p["slug"]]
+    body += '<section class="sec tint"><div class="wrap"><div class="offer-box rv"><div><p class="eyebrow">The offer</p><h2 class="h-l">%s</h2><div class="cta-row" style="margin-top:24px"><a class="btn btn-lg" href="/book/?plan=%s">Claim this offer <span class="arr">&rarr;</span></a></div></div><div><p class="pk">Free bonuses</p><ul class="bon">%s</ul><div class="guar"><b>%s</b><span>%s</span></div></div></div>%s</div></section>' % (E(_pr), p["slug"], "".join("<li>%s</li>" % E(x) for x in _bo), E(_gt), E(_gd), risk_strip())
     body += '''<section class="sec" id="included"><div class="wrap">
   <div class="split2" style="margin-bottom:72px;align-items:start">
     <div><p class="eyebrow rv">Who it's for</p><h2 class="h-l rv">Built for <span class="acc">your stage.</span></h2></div>
